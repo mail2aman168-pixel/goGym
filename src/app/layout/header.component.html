@@ -1,0 +1,92 @@
+<a class="visually-hidden-focusable" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container-xxl d-flex align-items-center gap-3 h-100">
+    <a routerLink="/" class="text-decoration-none me-xl-2" aria-label="GoGym home"><gg-logo /></a>
+
+    <nav class="d-none d-xl-flex align-items-center gap-1 mx-auto" aria-label="Main">
+      @for (item of nav; track item.label) {
+        @if (item.children) {
+          <div class="has-menu position-relative">
+            <button type="button" class="nav-btn" [class.open]="openMenu() === item.label" (click)="toggleMenu(item)"
+                    [attr.aria-expanded]="openMenu() === item.label" aria-haspopup="true" [class.active]="sectionActive(item)">
+              {{ item.label }} <i class="bi bi-chevron-down small" aria-hidden="true"></i>
+            </button>
+            @if (openMenu() === item.label) {
+              <div class="menu" [class.mega]="item.mega" role="menu">
+                <div class="menu-grid" [class.cols-2]="item.mega">
+                  @for (c of item.children; track c.label) {
+                    <a class="menu-link" role="menuitem" [routerLink]="c.path" [queryParams]="c.query">
+                      <span class="gg-icon-tile sm"><i class="bi" [class]="c.icon" aria-hidden="true"></i></span>
+                      <span class="min-w-0">
+                        <span class="d-block fw-semibold text-body">{{ c.label }}</span>
+                        @if (c.description) {
+                          <span class="d-block small text-3">{{ c.description }}</span>
+                        }
+                      </span>
+                    </a>
+                  }
+                </div>
+                @if (item.label === 'Plans') {
+                  <a routerLink="/plans" class="menu-foot"><span>Browse all 24 workout plans</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                }
+                @if (item.label === 'Calculators') {
+                  <a routerLink="/calculators" class="menu-foot"><span>All fitness calculators</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <a class="nav-btn" [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!item.exact }">{{ item.label }}</a>
+        }
+      }
+    </nav>
+
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="btn btn-ghost btn-icon" (click)="theme.toggle()" [attr.aria-label]="'Switch to ' + (theme.resolved() === 'dark' ? 'light' : 'dark') + ' theme'"
+              [title]="'Switch to ' + (theme.resolved() === 'dark' ? 'light' : 'dark') + ' theme'">
+        <i class="bi" [class.bi-sun]="theme.resolved() === 'dark'" [class.bi-moon-stars]="theme.resolved() === 'light'" aria-hidden="true"></i>
+      </button>
+      <a routerLink="/profile" class="avatar d-none d-sm-grid" routerLinkActive="active" [attr.aria-label]="'Profile: ' + profile.displayName()" [title]="'Your profile (' + profile.displayName() + ')'">{{ profile.initials() }}</a>
+      <a routerLink="/dashboard" class="btn btn-primary d-none d-md-inline-flex align-items-center gap-2"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>Start workout</a>
+      <button type="button" class="btn btn-ghost btn-icon d-xl-none" (click)="setDrawer(true)" aria-label="Open menu" [attr.aria-expanded]="drawerOpen()" aria-controls="mobile-drawer">
+        <i class="bi bi-list fs-5" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile / tablet drawer -->
+@if (drawerOpen()) {
+  <div class="drawer-backdrop" (click)="setDrawer(false)" aria-hidden="true"></div>
+}
+<aside id="mobile-drawer" class="drawer" [class.open]="drawerOpen()" [attr.aria-hidden]="!drawerOpen()" [attr.inert]="drawerOpen() ? null : ''" aria-label="Menu">
+  <div class="d-flex align-items-center justify-content-between p-3 border-bottom border-soft">
+    <gg-logo />
+    <button type="button" class="btn btn-ghost btn-icon" (click)="setDrawer(false)" aria-label="Close menu"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </div>
+  <nav class="p-3 overflow-auto flex-grow-1" aria-label="Mobile">
+    <a routerLink="/profile" class="drawer-profile mb-3">
+      <span class="avatar">{{ profile.initials() }}</span>
+      <span><span class="d-block fw-bold">{{ profile.displayName() }}</span><span class="small text-3">View profile & settings</span></span>
+    </a>
+    @for (item of nav; track item.label) {
+      @if (item.children) {
+        <details class="drawer-group" [open]="item.label === 'Tracker'">
+          <summary><i class="bi" [class]="item.icon" aria-hidden="true"></i>{{ item.label }}<i class="bi bi-chevron-down ms-auto small" aria-hidden="true"></i></summary>
+          <div class="ps-2 pb-2">
+            @for (c of item.children; track c.label) {
+              <a class="drawer-link sub" [routerLink]="c.path" [queryParams]="c.query">{{ c.label }}</a>
+            }
+          </div>
+        </details>
+      } @else {
+        <a class="drawer-link" [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!item.exact }">
+          <i class="bi" [class]="item.icon" aria-hidden="true"></i>{{ item.label }}
+        </a>
+      }
+    }
+  </nav>
+  <div class="p-3 border-top border-soft">
+    <a routerLink="/dashboard" class="btn btn-primary w-100"><i class="bi bi-lightning-charge-fill me-2" aria-hidden="true"></i>Start workout</a>
+  </div>
+</aside>

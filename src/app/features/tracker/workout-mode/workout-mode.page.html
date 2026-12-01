@@ -1,0 +1,204 @@
+@if (summary(); as res) {
+  <!-- Summary screen -->
+  <section class="summary container py-5 text-center" aria-labelledby="sum-title">
+    <span class="gg-icon-tile lg mb-3"><i class="bi bi-trophy-fill" aria-hidden="true"></i></span>
+    <span class="eyebrow d-flex justify-content-center mb-2">Workout complete</span>
+    <h1 id="sum-title" class="display-5 fw-black mb-2">Great work!</h1>
+    <p class="text-2 mb-4">{{ res.session.name }} is saved to your history.</p>
+    <div class="row g-3 justify-content-center mb-4 mx-auto summary-grid">
+      <div class="col-6 col-md-3"><div class="gg-card"><div class="text-label">Duration</div><div class="gg-stat-value">{{ res.session.durationSec | duration: 'clock' }}</div></div></div>
+      <div class="col-6 col-md-3"><div class="gg-card"><div class="text-label">Sets</div><div class="gg-stat-value">{{ setsDone(res.session) }}</div></div></div>
+      <div class="col-6 col-md-3"><div class="gg-card"><div class="text-label">Volume</div><div class="gg-stat-value">{{ res.session.volumeKg | number: '1.0-0' }}<span class="fs-6 text-3"> kg</span></div></div></div>
+      <div class="col-6 col-md-3"><div class="gg-card"><div class="text-label">Est. calories</div><div class="gg-stat-value">{{ res.session.caloriesEst }}<span class="fs-6 text-3"> kcal</span></div></div></div>
+    </div>
+    @if (res.newRecords.length) {
+      <div class="gg-card mx-auto text-start mb-4 summary-prs">
+        <h2 class="h6 fw-bold mb-3"><i class="bi bi-award-fill text-accent me-2" aria-hidden="true"></i>New personal records</h2>
+        <ul class="list-unstyled mb-0 d-grid gap-2">
+          @for (pr of res.newRecords; track pr.exerciseId) {
+            <li class="d-flex justify-content-between gap-2">
+              <span class="fw-semibold">{{ name(pr.exerciseId) }}</span>
+              <span class="text-2 tabular">{{ pr.weightKg }} kg × {{ pr.reps }} · est. 1RM {{ pr.est1Rm }} kg</span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+    <p class="small text-3">Calories are estimated from exercise MET values and your body weight.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+      <a routerLink="/dashboard" class="btn btn-primary btn-lg">View dashboard</a>
+      <a routerLink="/tracker/history" class="btn btn-ghost btn-lg">Workout history</a>
+      <a routerLink="/" class="btn btn-ghost btn-lg">Done</a>
+    </div>
+  </section>
+} @else if (state(); as a) {
+  <!-- Top bar -->
+  <header class="wm-top">
+    <div class="container-xxl d-flex align-items-center gap-2 gap-md-3 h-100">
+      <a routerLink="/dashboard" class="btn btn-ghost btn-icon" aria-label="Minimize workout (keeps running)"><i class="bi bi-chevron-down" aria-hidden="true"></i></a>
+      <div class="min-w-0 flex-grow-1">
+        <div class="fw-bold text-truncate">{{ a.session.name }}</div>
+        <div class="d-flex align-items-center gap-2 small text-3">
+          <span>{{ tracker.activeProgress().done }}/{{ tracker.activeProgress().total }} sets</span>
+          <div class="gg-bar flex-grow-1 wm-progress" role="progressbar" [attr.aria-valuenow]="tracker.activeProgress().pct" aria-valuemin="0" aria-valuemax="100" aria-label="Workout progress"><span [style.width.%]="tracker.activeProgress().pct"></span></div>
+        </div>
+      </div>
+      <div class="wm-clock tabular" [class.paused]="!running()" role="timer" aria-label="Elapsed time">{{ tracker.activeElapsedSec() | duration: 'clock' }}</div>
+      <button type="button" class="btn btn-ghost btn-icon" (click)="togglePause()" [attr.aria-label]="running() ? 'Pause workout' : 'Resume workout'">
+        <i class="bi" [class.bi-pause-fill]="running()" [class.bi-play-fill]="!running()" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="btn btn-ghost btn-icon d-none d-sm-grid" (click)="beeper.muted.set(!beeper.muted())" [attr.aria-pressed]="beeper.muted()" aria-label="Mute timer sounds">
+        <i class="bi" [class.bi-volume-mute]="beeper.muted()" [class.bi-volume-up]="!beeper.muted()" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="btn btn-primary" (click)="openFinish()">Finish</button>
+    </div>
+  </header>
+
+  @if (!running()) {
+    <div class="paused-banner" role="status"><i class="bi bi-pause-circle me-2" aria-hidden="true"></i>Workout paused <button type="button" class="btn btn-sm btn-primary ms-3" (click)="tracker.resume()">Resume</button></div>
+  }
+
+  <div class="container-xxl py-3 py-md-4 wm-main">
+    @if (exercises().length) {
+      <!-- Exercise navigator -->
+      <nav class="gg-chip-row-scroll mb-3" aria-label="Exercises in this workout">
+        @for (e of exercises(); track e.uid; let i = $index) {
+          <button type="button" class="gg-chip" [attr.aria-pressed]="i === index()" [attr.aria-current]="i === index() ? 'step' : null" (click)="go(i)">
+            @if (exDone(i)) {
+              <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            } @else {
+              <span class="tabular">{{ i + 1 }}</span>
+            }
+            {{ name(e.exerciseId) }}
+          </button>
+        }
+        <button type="button" class="gg-chip" (click)="pickerOpen.set(true)"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add</button>
+      </nav>
+
+      @if (current(); as c) {
+        <div class="row g-3 g-lg-4">
+          <div class="col-lg-5">
+            <div class="demo-card">
+              @if (currentDef(); as d) {
+                <gg-exercise-demo [motion]="d.demo.motion" [prop]="d.demo.prop" [scenery]="d.demo.scenery" [highlight]="d.primaryMuscles ?? d.primaryMuscle" [secondary]="d.secondaryMuscles" [media]="d.media" [label]="d.name + ' demonstration'" />
+              } @else {
+                <div class="demo-fallback"><i class="bi bi-person-arms-up" aria-hidden="true"></i></div>
+              }
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+              <div class="min-w-0">
+                <div class="text-label">Exercise {{ index() + 1 }} of {{ exercises().length }}</div>
+                <h1 class="h2 fw-black mb-1">{{ name(c.exerciseId) }}</h1>
+              </div>
+              @if (currentDef(); as d) {
+                <a class="btn btn-ghost btn-sm flex-shrink-0" [routerLink]="['/exercises', d.id]" target="_blank" rel="noopener">How-to <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i></a>
+              }
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              @if (currentDef(); as d) {
+                <span class="gg-chip gg-chip-sm gg-chip-accent">{{ d.primaryMuscle | label: 'muscle' }}</span>
+              }
+              <span class="gg-chip gg-chip-sm"><i class="bi bi-bullseye" aria-hidden="true"></i>Target {{ c.targetReps }} {{ currentDef()?.timed ? 'sec' : 'reps' }}</span>
+              <span class="gg-chip gg-chip-sm"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Rest {{ c.restSec }} s</span>
+              @if (lastWeight() != null) {
+                <span class="gg-chip gg-chip-sm gg-chip-sky"><i class="bi bi-clock-history" aria-hidden="true"></i>Last time {{ lastWeight() }} kg</span>
+              }
+            </div>
+
+            <div class="sets" role="table" aria-label="Sets">
+              <div class="set-row head" role="row">
+                <span role="columnheader">Set</span><span role="columnheader">{{ currentDef()?.timed ? 'Seconds' : 'Reps' }}</span><span role="columnheader">kg</span><span role="columnheader" class="text-end">Done</span>
+              </div>
+              @for (s of c.sets; track $index; let j = $index) {
+                <div class="set-row" role="row" [class.done]="s.done">
+                  <span role="cell" class="set-num">{{ j + 1 }}</span>
+                  <span role="cell"><input class="form-control" type="number" inputmode="numeric" min="0" [value]="s.reps" (change)="setValue(j, 'reps', $any($event.target).value)" [attr.aria-label]="'Set ' + (j + 1) + ' reps'" /></span>
+                  <span role="cell"><input class="form-control" type="number" inputmode="decimal" min="0" step="0.5" [value]="s.weightKg" (change)="setValue(j, 'weightKg', $any($event.target).value)" [attr.aria-label]="'Set ' + (j + 1) + ' weight in kilograms'" /></span>
+                  <span role="cell" class="text-end">
+                    <button type="button" class="done-btn" [attr.aria-pressed]="s.done" (click)="toggleDone(j)" [attr.aria-label]="'Mark set ' + (j + 1) + (s.done ? ' not done' : ' done')">
+                      <i class="bi bi-check-lg" aria-hidden="true"></i>
+                    </button>
+                  </span>
+                </div>
+              }
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button type="button" class="btn btn-ghost btn-sm" (click)="tracker.addSet(index())"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add set</button>
+              <button type="button" class="btn btn-ghost btn-sm" (click)="tracker.removeSet(index(), c.sets.length - 1)" [disabled]="c.sets.length <= 1"><i class="bi bi-dash-lg me-1" aria-hidden="true"></i>Remove set</button>
+              <button type="button" class="btn btn-danger-soft btn-sm ms-auto" (click)="removeCurrent()"><i class="bi bi-trash me-1" aria-hidden="true"></i>Remove exercise</button>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+              <button type="button" class="btn btn-ghost btn-lg flex-fill" (click)="go(index() - 1)" [disabled]="index() === 0"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Previous</button>
+              @if (index() < exercises().length - 1) {
+                <button type="button" class="btn btn-lg flex-fill" [class.btn-primary]="currentDone()" [class.btn-ghost]="!currentDone()" (click)="go(index() + 1)">Next<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
+              } @else {
+                <button type="button" class="btn btn-primary btn-lg flex-fill" (click)="openFinish()"><i class="bi bi-flag-fill me-1" aria-hidden="true"></i>Finish workout</button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    } @else {
+      <div class="text-center py-5">
+        <span class="gg-icon-tile lg mb-3"><i class="bi bi-plus-circle" aria-hidden="true"></i></span>
+        <h1 class="h3 fw-black">Add your first exercise</h1>
+        <p class="text-2">The clock is running. Pick exercises to log your sets as you go.</p>
+        <button type="button" class="btn btn-primary btn-lg" (click)="pickerOpen.set(true)">Choose exercises</button>
+      </div>
+    }
+
+    <div class="text-center mt-5">
+      <button type="button" class="btn btn-link text-3 btn-sm" (click)="discardOpen.set(true)">Discard workout</button>
+    </div>
+  </div>
+
+  <!-- Rest overlay -->
+  @if (rest.active()) {
+    <div class="rest-overlay" role="dialog" aria-modal="true" aria-labelledby="rest-title">
+      <div class="text-center">
+        <div id="rest-title" class="eyebrow d-flex justify-content-center mb-3">Rest</div>
+        <gg-progress-ring [value]="100 - rest.pct()" [size]="260" [stroke]="14" tone="sky" ariaLabel="Rest time remaining">
+          <div class="rest-clock tabular">{{ fmt(rest.remainingMs()) }}</div>
+          <div class="small text-3">{{ rest.running() ? 'Breathe. Next set soon.' : 'Paused' }}</div>
+        </gg-progress-ring>
+        @if (current(); as c) {
+          <p class="text-2 mt-3 mb-0">Up next: {{ name(c.exerciseId) }}</p>
+        }
+        <div class="d-flex justify-content-center gap-2 mt-4">
+          <button type="button" class="btn btn-ghost btn-lg" (click)="rest.add(-15)">−15 s</button>
+          <button type="button" class="btn btn-ghost btn-lg" (click)="rest.toggle()">{{ rest.running() ? 'Pause' : 'Resume' }}</button>
+          <button type="button" class="btn btn-ghost btn-lg" (click)="rest.add(15)">+15 s</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-lg mt-3 px-5" (click)="rest.stop()" autofocus>Skip rest</button>
+      </div>
+    </div>
+  }
+}
+
+<gg-modal title="Add exercises" [(open)]="pickerOpen" wide>
+  <gg-exercise-picker (picked)="addExercises($event)" (cancelled)="pickerOpen.set(false)" />
+</gg-modal>
+
+<gg-modal title="Finish workout?" [(open)]="finishOpen">
+  <p class="text-2">
+    You completed <strong>{{ tracker.activeProgress().done }}</strong> of {{ tracker.activeProgress().total }} sets in
+    <strong>{{ tracker.activeElapsedSec() | duration }}</strong>. Only completed sets are saved.
+  </p>
+  <label for="wm-notes" class="form-label">Notes <span class="text-3 fw-normal">(optional)</span></label>
+  <textarea id="wm-notes" class="form-control mb-3" rows="3" maxlength="500" placeholder="How did it feel? Anything to change next time?" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
+  <div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-ghost" (click)="finishOpen.set(false)">Keep training</button>
+    <button type="button" class="btn btn-primary" (click)="finish()">Save workout</button>
+  </div>
+</gg-modal>
+
+<gg-modal title="Discard this workout?" [(open)]="discardOpen">
+  <p class="text-2">Nothing from this session will be saved. This can't be undone.</p>
+  <div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-ghost" (click)="discardOpen.set(false)">Cancel</button>
+    <button type="button" class="btn btn-danger-soft" (click)="discard()">Discard workout</button>
+  </div>
+</gg-modal>

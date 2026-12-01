@@ -1,0 +1,125 @@
+<div class="container section-sm">
+  <nav aria-label="Breadcrumb" class="small mb-3">
+    <a routerLink="/tracker" class="text-3"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>My routines</a>
+  </nav>
+
+  @if (notFound()) {
+    <gg-empty-state icon="bi-question-circle" title="Routine not found" message="It may have been deleted. Your other routines are still in the tracker.">
+      <a routerLink="/tracker" class="btn btn-primary">Back to routines</a>
+    </gg-empty-state>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+        <div>
+          <span class="eyebrow mb-2">{{ existing() ? 'Edit routine' : 'New routine' }}</span>
+          <h1 class="display-6 fw-black mb-0">{{ form.controls.name.value || 'Untitled routine' }}</h1>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-ghost" (click)="save(true)"><i class="bi bi-play-fill me-1" aria-hidden="true"></i>Save &amp; start</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Save routine</button>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="gg-card mb-4">
+            <div class="mb-3">
+              <label for="r-name" class="form-label">Routine name</label>
+              <input id="r-name" class="form-control" formControlName="name" maxlength="60" placeholder="e.g. Upper body power" [class.is-invalid]="invalid(form.controls.name)" aria-describedby="r-name-err" />
+              @if (invalid(form.controls.name)) {
+                <div id="r-name-err" class="invalid-feedback d-block">
+                  {{ form.controls.name.hasError('required') ? 'Give your routine a name.' : 'Keep the name under 60 characters.' }}
+                </div>
+              }
+            </div>
+            <div>
+              <label for="r-notes" class="form-label">Notes <span class="text-3 fw-normal">(optional)</span></label>
+              <textarea id="r-notes" class="form-control" rows="2" formControlName="notes" maxlength="240" placeholder="Focus, cues, warm-up…"></textarea>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="h5 fw-bold mb-0">Exercises <span class="text-3 fw-semibold">{{ rows.length }}</span></h2>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="pickerOpen.set(true)"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add exercise</button>
+          </div>
+
+          <div formArrayName="exercises" class="d-grid gap-2">
+            @for (r of rows.controls; track r.controls.uid.value; let i = $index, first = $first, last = $last) {
+              <div class="row-card" [formGroupName]="i">
+                <div class="d-flex gap-3 align-items-start">
+                  @let ex = catalog.find(r.controls.exerciseId.value);
+                  <div class="thumb d-none d-sm-block">
+                    @if (ex) {
+                      <gg-exercise-demo [motion]="ex.demo.motion" [prop]="ex.demo.prop" [scenery]="ex.demo.scenery" [highlight]="ex.primaryMuscles ?? ex.primaryMuscle" [secondary]="ex.secondaryMuscles" [label]="ex.name" compact />
+                    }
+                  </div>
+                  <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                      <span class="num">{{ i + 1 }}</span>
+                      <div class="min-w-0 flex-grow-1">
+                        <div class="fw-bold text-truncate">{{ name(r.controls.exerciseId.value) }}</div>
+                        @if (ex) {
+                          <div class="small text-3">{{ ex.primaryMuscle | label: 'muscle' }}{{ ex.timed ? ' · timed (seconds)' : '' }}</div>
+                        }
+                      </div>
+                      <div class="d-flex gap-1 flex-shrink-0">
+                        <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="move(i, -1)" [disabled]="first" [attr.aria-label]="'Move ' + name(r.controls.exerciseId.value) + ' up'"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="move(i, 1)" [disabled]="last" [attr.aria-label]="'Move ' + name(r.controls.exerciseId.value) + ' down'"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-danger-soft btn-icon btn-sm" (click)="remove(i)" [attr.aria-label]="'Remove ' + name(r.controls.exerciseId.value)"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                      </div>
+                    </div>
+                    <div class="row g-2 field-sm">
+                      <div class="col-6 col-md-3">
+                        <label class="form-label small mb-1" [for]="'sets-' + i">Sets</label>
+                        <input class="form-control" type="number" inputmode="numeric" min="1" max="10" [id]="'sets-' + i" formControlName="sets" [class.is-invalid]="invalid(r.controls.sets)" />
+                      </div>
+                      <div class="col-6 col-md-3">
+                        <label class="form-label small mb-1" [for]="'reps-' + i">{{ ex?.timed ? 'Seconds' : 'Reps' }}</label>
+                        <input class="form-control" type="number" inputmode="numeric" min="1" max="100" [id]="'reps-' + i" formControlName="reps" [class.is-invalid]="invalid(r.controls.reps)" />
+                      </div>
+                      <div class="col-6 col-md-3">
+                        <label class="form-label small mb-1" [for]="'rest-' + i">Rest (s)</label>
+                        <input class="form-control" type="number" inputmode="numeric" min="0" max="600" step="15" [id]="'rest-' + i" formControlName="restSec" [class.is-invalid]="invalid(r.controls.restSec)" />
+                      </div>
+                      <div class="col-6 col-md-3">
+                        <label class="form-label small mb-1" [for]="'kg-' + i">Weight (kg)</label>
+                        <input class="form-control" type="number" inputmode="decimal" min="0" step="0.5" placeholder="—" [id]="'kg-' + i" formControlName="weightKg" [class.is-invalid]="invalid(r.controls.weightKg)" />
+                      </div>
+                    </div>
+                    @if (invalid(r.controls.sets) || invalid(r.controls.reps) || invalid(r.controls.restSec) || invalid(r.controls.weightKg)) {
+                      <div class="invalid-feedback d-block">Sets 1–10, reps 1–100, rest 0–600 s, weight 0–500 kg.</div>
+                    }
+                  </div>
+                </div>
+              </div>
+            } @empty {
+              <gg-empty-state icon="bi-plus-circle" title="No exercises yet" message="Add exercises from the library to build this routine.">
+                <button type="button" class="btn btn-primary" (click)="pickerOpen.set(true)">Add exercises</button>
+              </gg-empty-state>
+            }
+          </div>
+        </div>
+
+        <aside class="col-lg-4">
+          <div class="gg-card sticky-summary">
+            <h2 class="h6 fw-bold mb-3">Summary</h2>
+            <dl class="row g-3 mb-3">
+              <div class="col-4"><dt class="text-label">Exercises</dt><dd class="gg-stat-value mb-0">{{ rows.length }}</dd></div>
+              <div class="col-4"><dt class="text-label">Sets</dt><dd class="gg-stat-value mb-0">{{ totalSets() }}</dd></div>
+              <div class="col-4"><dt class="text-label">Est. time</dt><dd class="gg-stat-value mb-0">{{ estMinutes() }}<span class="fs-6 text-3"> min</span></dd></div>
+            </dl>
+            <p class="small text-3 mb-3">Time is estimated from ~3 s per rep plus rest between sets.</p>
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary">Save routine</button>
+              <a routerLink="/tracker" class="btn btn-ghost">Cancel</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </form>
+  }
+</div>
+
+<gg-modal title="Add exercises" [(open)]="pickerOpen" wide>
+  <gg-exercise-picker [exclude]="ids()" (picked)="addExercises($event)" (cancelled)="pickerOpen.set(false)" />
+</gg-modal>

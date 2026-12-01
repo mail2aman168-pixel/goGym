@@ -1,0 +1,932 @@
+<!-- 1. NUTRITION HERO -->
+<section id="nutrition-hero" class="gg-page-head nutrition-hero position-relative overflow-hidden">
+  <div class="container position-relative">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-7">
+        <div class="d-inline-flex align-items-center gap-2 gg-chip gg-chip-accent mb-3">
+          <i class="bi bi-fire" aria-hidden="true"></i>
+          <span>Evidence-Based Nutrition</span>
+        </div>
+        <h1 class="display-3 fw-black mb-3">
+          Fuel your goals.<br />
+          <span class="text-accent">Eat with purpose.</span>
+        </h1>
+        <p class="lead text-2 mb-4 measure">
+          Nutrition is 70% of your progress. Master your daily calories, hit science-backed macronutrient ratios, and explore chef-crafted meal plans designed for Indian & international lifestyles.
+        </p>
+
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+          <button type="button" class="btn btn-primary btn-lg d-inline-flex align-items-center gap-2" (click)="scrollToSection('meal-plans')">
+            <i class="bi bi-journal-check" aria-hidden="true"></i> Explore Meal Plans
+          </button>
+          <button type="button" class="btn btn-ghost btn-lg d-inline-flex align-items-center gap-2" (click)="scrollToSection('nutrition-calculator')">
+            <i class="bi bi-calculator" aria-hidden="true"></i> Calculate Targets
+          </button>
+          <button type="button" class="btn btn-ghost btn-lg d-inline-flex align-items-center gap-2" (click)="scrollToSection('food-library')">
+            <i class="bi bi-search" aria-hidden="true"></i> Food Library
+          </button>
+        </div>
+
+        <div class="hero-highlights d-flex flex-wrap gap-4 pt-3 border-top border-soft">
+          <div class="d-flex align-items-center gap-2">
+            <span class="gg-icon-tile sm"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+            <span class="small fw-semibold text-2">Macro-Balanced Menus</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="gg-icon-tile sm sky"><i class="bi bi-feather" aria-hidden="true"></i></span>
+            <span class="small fw-semibold text-2">Indian & Veg Options</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="gg-icon-tile sm ember"><i class="bi bi-lightning-charge" aria-hidden="true"></i></span>
+            <span class="small fw-semibold text-2">Interactive Calculator</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="hero-visual-card position-relative">
+          <div class="hero-image-wrapper">
+            <img
+              src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1000&q=80"
+              alt="Fresh healthy nutrition ingredients"
+              class="hero-img w-100 object-fit-cover shadow-lg"
+              loading="eager"
+            />
+            <div class="hero-badge-overlay p-3 d-flex align-items-center gap-3">
+              <span class="gg-icon-tile"><i class="bi bi-egg-fried" aria-hidden="true"></i></span>
+              <div>
+                <span class="d-block text-label">Daily Macro Blueprint</span>
+                <span class="fw-bold fs-6">30% Protein · 40% Carbs · 30% Fat</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. NUTRITION GOALS -->
+<section id="nutrition-goals" class="container section-sm" ggReveal>
+  <gg-section-header
+    eyebrow="Targeted Nutrition"
+    title="Choose your primary fitness goal"
+    subtitle="Calorie balance and macronutrient distribution determine whether your workouts build muscle, shed fat, or enhance metabolic longevity."
+  />
+
+  <div class="row g-4">
+    <!-- Goal 1: Lose Weight -->
+    <div class="col-md-4">
+      <article
+        class="gg-card gg-card-hover goal-card h-100 d-flex flex-column p-0 overflow-hidden cursor-pointer"
+        [class.active]="planGoalFilter() === 'weight-loss'"
+        (click)="selectGoalCard('weight-loss')"
+        tabindex="0"
+        role="button"
+        aria-label="Filter for weight loss meal plans"
+      >
+        <div class="goal-img-wrap position-relative">
+          <img
+            src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=700&q=80"
+            alt="Weight loss healthy bowl"
+            class="goal-img w-100"
+            loading="lazy"
+          />
+          <div class="goal-gradient-overlay"></div>
+          <span class="gg-chip gg-chip-ember position-absolute top-0 start-0 m-3">
+            <i class="bi bi-graph-down-arrow me-1" aria-hidden="true"></i> Fat Loss
+          </span>
+        </div>
+        <div class="p-4 d-flex flex-column flex-grow-1">
+          <h3 class="h4 fw-bold mb-2">Lose Weight & Define</h3>
+          <p class="text-2 small mb-3 flex-grow-1">
+            Maintain a controlled 300–500 kcal deficit. Prioritize 1.8–2.2g protein per kg of body weight to spare lean muscle while melting stubborn body fat.
+          </p>
+          <div class="goal-meta d-flex align-items-center justify-content-between pt-3 border-top border-soft">
+            <span class="text-3 small fw-semibold">Deficit ~500 kcal</span>
+            <span class="btn btn-ghost btn-sm text-ember">
+              View Plans <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            </span>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Goal 2: Build Muscle -->
+    <div class="col-md-4">
+      <article
+        class="gg-card gg-card-hover goal-card h-100 d-flex flex-column p-0 overflow-hidden cursor-pointer"
+        [class.active]="planGoalFilter() === 'muscle-gain'"
+        (click)="selectGoalCard('muscle-gain')"
+        tabindex="0"
+        role="button"
+        aria-label="Filter for muscle building meal plans"
+      >
+        <div class="goal-img-wrap position-relative">
+          <img
+            src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=700&q=80"
+            alt="High protein muscle building bowl"
+            class="goal-img w-100"
+            loading="lazy"
+          />
+          <div class="goal-gradient-overlay"></div>
+          <span class="gg-chip gg-chip-accent position-absolute top-0 start-0 m-3">
+            <i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i> Hypertrophy
+          </span>
+        </div>
+        <div class="p-4 d-flex flex-column flex-grow-1">
+          <h3 class="h4 fw-bold mb-2">Build Lean Muscle</h3>
+          <p class="text-2 small mb-3 flex-grow-1">
+            A modest 250–400 kcal surplus supplies raw energy for progressive overload, with timed post-workout carbs and spaced protein feeds.
+          </p>
+          <div class="goal-meta d-flex align-items-center justify-content-between pt-3 border-top border-soft">
+            <span class="text-3 small fw-semibold">Surplus +300 kcal</span>
+            <span class="btn btn-ghost btn-sm text-accent">
+              View Plans <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            </span>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Goal 3: Maintain Fitness -->
+    <div class="col-md-4">
+      <article
+        class="gg-card gg-card-hover goal-card h-100 d-flex flex-column p-0 overflow-hidden cursor-pointer"
+        [class.active]="planGoalFilter() === 'maintenance'"
+        (click)="selectGoalCard('maintenance')"
+        tabindex="0"
+        role="button"
+        aria-label="Filter for maintenance meal plans"
+      >
+        <div class="goal-img-wrap position-relative">
+          <img
+            src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=700&q=80"
+            alt="Balanced maintenance plate"
+            class="goal-img w-100"
+            loading="lazy"
+          />
+          <div class="goal-gradient-overlay"></div>
+          <span class="gg-chip gg-chip-sky position-absolute top-0 start-0 m-3">
+            <i class="bi bi-shield-check me-1" aria-hidden="true"></i> Vitality
+          </span>
+        </div>
+        <div class="p-4 d-flex flex-column flex-grow-1">
+          <h3 class="h4 fw-bold mb-2">Maintain & Perform</h3>
+          <p class="text-2 small mb-3 flex-grow-1">
+            Equalize energy expenditure for steady body weight, stable hormones, vibrant immune strength, and optimal day-to-day workout recovery.
+          </p>
+          <div class="goal-meta d-flex align-items-center justify-content-between pt-3 border-top border-soft">
+            <span class="text-3 small fw-semibold">Energy Balance</span>
+            <span class="btn btn-ghost btn-sm text-sky">
+              View Plans <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            </span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 3. DAILY NUTRITION CALCULATOR -->
+<section id="nutrition-calculator" class="container section-sm" ggReveal>
+  <div class="gg-card calculator-card p-4 p-lg-5">
+    <div class="row g-4 g-lg-5 align-items-center">
+      <div class="col-lg-6">
+        <span class="eyebrow mb-2">Personalized Estimator</span>
+        <h2 class="h2 fw-black mb-3">Daily Nutrition & Macro Calculator</h2>
+        <p class="text-2 mb-4">
+          Calculate your exact resting metabolic rate (BMR), total daily energy expenditure (TDEE), target calories, and macro gram split based on Mifflin–St Jeor clinical equations.
+        </p>
+
+        <form (submit)="$event.preventDefault()" class="calculator-form">
+          <div class="row g-3">
+            <div class="col-6">
+              <label for="calc-sex" class="form-label">Biological Sex</label>
+              <select id="calc-sex" class="form-select" [ngModel]="calcSex()" (ngModelChange)="calcSex.set($event)" name="sex">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+
+            <div class="col-6">
+              <label for="calc-age" class="form-label">Age (years)</label>
+              <input id="calc-age" type="number" min="14" max="95" class="form-control" [ngModel]="calcAge()" (ngModelChange)="calcAge.set($event)" name="age" />
+            </div>
+
+            <div class="col-6">
+              <label for="calc-height" class="form-label">Height (cm)</label>
+              <input id="calc-height" type="number" min="120" max="230" class="form-control" [ngModel]="calcHeightCm()" (ngModelChange)="calcHeightCm.set($event)" name="height" />
+            </div>
+
+            <div class="col-6">
+              <label for="calc-weight" class="form-label">Weight (kg)</label>
+              <input id="calc-weight" type="number" min="35" max="200" step="0.5" class="form-control" [ngModel]="calcWeightKg()" (ngModelChange)="calcWeightKg.set($event)" name="weight" />
+            </div>
+
+            <div class="col-12">
+              <label for="calc-activity" class="form-label">Weekly Activity Level</label>
+              <select id="calc-activity" class="form-select" [ngModel]="calcActivity()" (ngModelChange)="calcActivity.set($event)" name="activity">
+                <option value="sedentary">Sedentary (Desk job, little exercise)</option>
+                <option value="light">Lightly Active (1–3 training sessions/week)</option>
+                <option value="moderate">Moderately Active (3–5 training sessions/week)</option>
+                <option value="active">Very Active (6–7 intense workouts/week)</option>
+                <option value="very-active">Extra Active (Physical job + intense training)</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label d-block">Dietary Goal</label>
+              <div class="gg-segment w-100" role="group" aria-label="Diet Goal">
+                <button type="button" [class.active]="calcGoal() === 'weight-loss'" (click)="calcGoal.set('weight-loss')">
+                  Fat Loss
+                </button>
+                <button type="button" [class.active]="calcGoal() === 'muscle-gain'" (click)="calcGoal.set('muscle-gain')">
+                  Muscle Gain
+                </button>
+                <button type="button" [class.active]="calcGoal() === 'maintenance'" (click)="calcGoal.set('maintenance')">
+                  Maintenance
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Result Panel -->
+      <div class="col-lg-6">
+        @let res = calcResult();
+        <div class="calc-results-box p-4 rounded-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div>
+              <span class="text-label">Target Daily Calories</span>
+              <div class="d-flex align-items-baseline gap-2">
+                <span class="display-5 fw-black text-accent tabular">{{ res.targetCalories }}</span>
+                <span class="fs-6 text-3 fw-bold">kcal / day</span>
+              </div>
+            </div>
+            <div class="text-end">
+              <span class="text-label">TDEE / Baseline</span>
+              <div class="small fw-semibold text-2">{{ res.tdee }} kcal</div>
+              <div class="text-3 small">BMR: {{ res.bmr }} kcal</div>
+            </div>
+          </div>
+
+          <!-- Macro Bar Visualization -->
+          <div class="macro-bar-wrap mb-4">
+            <div class="d-flex justify-content-between small fw-bold mb-1">
+              <span>Macronutrient Breakdown</span>
+              <span class="text-3">{{ res.proteinGramsPerKg }} g protein/kg</span>
+            </div>
+            <div class="macro-bar-stacked d-flex overflow-hidden rounded-pill" style="height: 14px;">
+              <div class="bg-accent" [style.width.%]="res.macros.proteinPct" title="Protein: {{ res.macros.proteinPct }}%"></div>
+              <div class="bg-sky" [style.width.%]="res.macros.carbsPct" title="Carbs: {{ res.macros.carbsPct }}%"></div>
+              <div class="bg-ember" [style.width.%]="res.macros.fatPct" title="Fat: {{ res.macros.fatPct }}%"></div>
+            </div>
+            <div class="d-flex justify-content-between text-3 small mt-1">
+              <span class="d-flex align-items-center gap-1"><span class="legend-dot bg-accent"></span>Protein ({{ res.macros.proteinPct }}%)</span>
+              <span class="d-flex align-items-center gap-1"><span class="legend-dot bg-sky"></span>Carbs ({{ res.macros.carbsPct }}%)</span>
+              <span class="d-flex align-items-center gap-1"><span class="legend-dot bg-ember"></span>Fats ({{ res.macros.fatPct }}%)</span>
+            </div>
+          </div>
+
+          <!-- Macro Cards Grid -->
+          <div class="row g-2 mb-4">
+            <div class="col-4">
+              <div class="macro-stat-tile p-3 rounded-3 text-center">
+                <span class="d-block text-accent fw-bold fs-4 tabular">{{ res.macros.proteinG }}g</span>
+                <span class="d-block text-label">Protein</span>
+                <span class="small text-3">{{ res.macros.proteinG * 4 }} kcal</span>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="macro-stat-tile p-3 rounded-3 text-center">
+                <span class="d-block text-sky fw-bold fs-4 tabular">{{ res.macros.carbsG }}g</span>
+                <span class="d-block text-label">Carbs</span>
+                <span class="small text-3">{{ res.macros.carbsG * 4 }} kcal</span>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="macro-stat-tile p-3 rounded-3 text-center">
+                <span class="d-block text-ember fw-bold fs-4 tabular">{{ res.macros.fatG }}g</span>
+                <span class="d-block text-label">Healthy Fats</span>
+                <span class="small text-3">{{ res.macros.fatG * 9 }} kcal</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hydration Stat -->
+          <div class="hydration-strip d-flex align-items-center justify-content-between p-3 rounded-3 mb-4">
+            <div class="d-flex align-items-center gap-3">
+              <span class="gg-icon-tile sm sky"><i class="bi bi-droplet-half" aria-hidden="true"></i></span>
+              <div>
+                <span class="d-block fw-bold small">Recommended Hydration</span>
+                <span class="small text-2">Baseline fluid intake for training days</span>
+              </div>
+            </div>
+            <span class="h5 fw-black text-sky mb-0 tabular">{{ res.waterLitres }} L / day</span>
+          </div>
+
+          <!-- Advice box & Save action -->
+          <p class="small text-2 mb-3 bg-soft p-3 rounded-3">
+            <i class="bi bi-info-circle-fill text-accent me-1" aria-hidden="true"></i>
+            {{ res.advice }}
+          </p>
+
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-primary btn-sm flex-grow-1" (click)="saveCalculatorTargetsToProfile()">
+              <i class="bi bi-bookmark-check me-1" aria-hidden="true"></i> Save Targets to Profile
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="scrollToSection('meal-plans')">
+              Matching Plans <i class="bi bi-arrow-down ms-1" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. MEAL PLANS -->
+<section id="meal-plans" class="container section-sm" ggReveal>
+  <gg-section-header
+    eyebrow="Structured Nutrition"
+    title="Curated Daily Meal Plans"
+    subtitle="Full-day templates for Indian & International eating patterns, calibrated with exact calories, gram macros, and timing guidance."
+  />
+
+  <!-- Meal Plans Filter Bar -->
+  <div class="gg-card p-3 p-lg-4 mb-4 filter-bar">
+    <div class="row g-3 align-items-center">
+      <div class="col-lg-4">
+        <label for="plan-search" class="visually-hidden">Search meal plans</label>
+        <div class="position-relative">
+          <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-3" aria-hidden="true"></i>
+          <input
+            id="plan-search"
+            type="search"
+            class="form-control ps-5"
+            placeholder="Search plans (e.g. paneer, chicken, shred, bulking)..."
+            [ngModel]="planSearchQuery()"
+            (ngModelChange)="planSearchQuery.set($event)"
+          />
+        </div>
+      </div>
+
+      <div class="col-sm-4 col-lg-2">
+        <select class="form-select" [ngModel]="planGoalFilter()" (ngModelChange)="planGoalFilter.set($event)" aria-label="Filter by goal">
+          <option value="all">All Goals</option>
+          <option value="weight-loss">Weight Loss</option>
+          <option value="muscle-gain">Muscle Gain</option>
+          <option value="maintenance">Maintenance</option>
+        </select>
+      </div>
+
+      <div class="col-sm-4 col-lg-3">
+        <select class="form-select" [ngModel]="planDietFilter()" (ngModelChange)="planDietFilter.set($event)" aria-label="Filter by diet">
+          <option value="all">All Diets</option>
+          <option value="vegetarian">Vegetarian</option>
+          <option value="non-vegetarian">Non-Vegetarian</option>
+          <option value="vegan">Vegan</option>
+          <option value="eggetarian">Eggetarian</option>
+        </select>
+      </div>
+
+      <div class="col-sm-4 col-lg-3">
+        <select class="form-select" [ngModel]="planCuisineFilter()" (ngModelChange)="planCuisineFilter.set($event)" aria-label="Filter by cuisine">
+          <option value="all">All Cuisines</option>
+          <option value="indian">Indian Style</option>
+          <option value="international">International / Western</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Active filter badges & reset -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-3 border-top border-soft">
+      <span class="small text-2">
+        Showing <strong>{{ filteredPlans().length }}</strong> of {{ allMealPlans().length }} meal plans
+      </span>
+      @if (planGoalFilter() !== 'all' || planDietFilter() !== 'all' || planCuisineFilter() !== 'all' || planSearchQuery()) {
+        <button type="button" class="btn btn-ghost btn-sm text-ember" (click)="clearPlanFilters()">
+          <i class="bi bi-x-circle me-1" aria-hidden="true"></i> Reset Filters
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Meal Plan Cards Grid -->
+  @if (filteredPlans().length > 0) {
+    <div class="row g-4">
+      @for (plan of filteredPlans(); track plan.id) {
+        <div class="col-md-6 col-xl-4">
+          <article class="gg-card gg-card-hover meal-plan-card h-100 p-0 overflow-hidden d-flex flex-column">
+            <div class="plan-img-wrap position-relative">
+              <img [src]="plan.image" [alt]="plan.name" class="plan-img w-100 object-fit-cover" loading="lazy" />
+              <div class="plan-img-overlay"></div>
+              @if (plan.badge) {
+                <span class="badge bg-dark text-accent position-absolute top-0 start-0 m-3 px-3 py-2 rounded-pill fw-bold small">
+                  {{ plan.badge }}
+                </span>
+              }
+              <span class="badge bg-blur position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill small text-capitalize">
+                {{ plan.cuisine }}
+              </span>
+            </div>
+
+            <div class="p-4 d-flex flex-column flex-grow-1">
+              <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                <span class="gg-chip gg-chip-sm" [class.gg-chip-accent]="plan.goal === 'muscle-gain'" [class.gg-chip-ember]="plan.goal === 'weight-loss'" [class.gg-chip-sky]="plan.goal === 'maintenance'">
+                  {{ plan.goal === 'muscle-gain' ? 'Muscle Gain' : plan.goal === 'weight-loss' ? 'Fat Loss' : 'Maintenance' }}
+                </span>
+                <span class="gg-chip gg-chip-sm text-capitalize">{{ plan.diet }}</span>
+              </div>
+
+              <h3 class="h5 fw-bold mb-2">{{ plan.name }}</h3>
+              <p class="small text-2 mb-3 flex-grow-1">{{ plan.description }}</p>
+
+              <!-- Daily Macro Bar for Plan -->
+              <div class="plan-stats-strip p-3 rounded-3 mb-3">
+                <div class="d-flex align-items-baseline justify-content-between mb-2">
+                  <span class="fw-black fs-5 text-accent tabular">{{ plan.totals.calories }} <span class="fs-6 fw-normal text-3">kcal</span></span>
+                  <span class="small text-3">{{ plan.meals.length }} meals/day</span>
+                </div>
+                <div class="d-flex gap-2 text-2 small">
+                  <span><strong>{{ plan.totals.protein }}g</strong> P</span>
+                  <span>·</span>
+                  <span><strong>{{ plan.totals.carbs }}g</strong> C</span>
+                  <span>·</span>
+                  <span><strong>{{ plan.totals.fat }}g</strong> F</span>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-primary btn-sm flex-grow-1" (click)="openPlanDetails(plan)">
+                  <i class="bi bi-eye me-1" aria-hidden="true"></i> View Full Daily Menu
+                </button>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="copyPlanSummary(plan)" title="Copy plan overview" aria-label="Copy plan overview">
+                  <i class="bi bi-share" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      }
+    </div>
+  } @else {
+    <gg-empty-state
+      icon="bi-egg-fried"
+      title="No meal plans match your filters"
+      message="Try clearing your search query or selecting 'All' for diet and cuisine."
+    >
+      <button type="button" class="btn btn-primary" (click)="clearPlanFilters()">Clear Filters</button>
+    </gg-empty-state>
+  }
+</section>
+
+<!-- 5. FOOD LIBRARY -->
+<section id="food-library" class="container section-sm" ggReveal>
+  <gg-section-header
+    eyebrow="Macro Database"
+    title="Clean Food & Nutrient Library"
+    subtitle="Verified nutritional breakdown per standard serving. Explore lean proteins, complex carbs, healthy fats, and high-volume produce."
+  />
+
+  <div class="gg-card p-3 p-lg-4 mb-4">
+    <!-- Category Filter Chips -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <button type="button" class="gg-chip" [class.active]="foodCategoryFilter() === 'all'" (click)="foodCategoryFilter.set('all')">
+        All Foods ({{ allFoods().length }})
+      </button>
+      <button type="button" class="gg-chip" [class.active]="foodCategoryFilter() === 'protein'" (click)="foodCategoryFilter.set('protein')">
+        <i class="bi bi-egg-fried me-1" aria-hidden="true"></i> Protein Sources
+      </button>
+      <button type="button" class="gg-chip" [class.active]="foodCategoryFilter() === 'carb'" (click)="foodCategoryFilter.set('carb')">
+        <i class="bi bi-lightning me-1" aria-hidden="true"></i> Complex Carbs
+      </button>
+      <button type="button" class="gg-chip" [class.active]="foodCategoryFilter() === 'fat'" (click)="foodCategoryFilter.set('fat')">
+        <i class="bi bi-droplet me-1" aria-hidden="true"></i> Healthy Fats
+      </button>
+      <button type="button" class="gg-chip" [class.active]="foodCategoryFilter() === 'produce'" (click)="foodCategoryFilter.set('produce')">
+        <i class="bi bi-flower2 me-1" aria-hidden="true"></i> Fruits & Veggies
+      </button>
+      <button type="button" class="gg-chip" [class.active]="foodCategoryFilter() === 'dairy'" (click)="foodCategoryFilter.set('dairy')">
+        <i class="bi bi-cup-hot me-1" aria-hidden="true"></i> Dairy
+      </button>
+      <button type="button" class="gg-chip" [class.active]="foodCategoryFilter() === 'snack'" (click)="foodCategoryFilter.set('snack')">
+        <i class="bi bi-disc me-1" aria-hidden="true"></i> Healthy Snacks
+      </button>
+    </div>
+
+    <!-- Search + Diet Type filter -->
+    <div class="row g-3 align-items-center">
+      <div class="col-md-8">
+        <div class="position-relative">
+          <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-3" aria-hidden="true"></i>
+          <input
+            type="search"
+            class="form-control ps-5"
+            placeholder="Search food by name, nutrient, or serving (e.g. oats, chia, salmon)..."
+            [ngModel]="foodSearchQuery()"
+            (ngModelChange)="foodSearchQuery.set($event)"
+            aria-label="Search food library"
+          />
+        </div>
+      </div>
+      <div class="col-md-4">
+        <select class="form-select" [ngModel]="foodDietFilter()" (ngModelChange)="foodDietFilter.set($event)" aria-label="Filter food by diet">
+          <option value="all">All Diets (Veg & Non-Veg)</option>
+          <option value="vegetarian">Vegetarian Only</option>
+          <option value="vegan">Vegan Only</option>
+          <option value="eggetarian">Eggetarian</option>
+          <option value="non-vegetarian">Non-Vegetarian</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Foods Grid -->
+  @if (filteredFoods().length > 0) {
+    <div class="row g-3">
+      @for (food of filteredFoods(); track food.name) {
+        <div class="col-sm-6 col-lg-4 col-xl-3">
+          <div class="gg-card food-item-card h-100 p-3 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                <span class="gg-icon-tile sm" [class.ember]="food.category === 'fat'" [class.sky]="food.category === 'carb'" [class.violet]="food.category === 'produce'">
+                  <i class="bi" [class]="food.icon || 'bi-circle'" aria-hidden="true"></i>
+                </span>
+                <span class="small text-3">{{ food.serving }}</span>
+              </div>
+              <h4 class="h6 fw-bold mb-1">{{ food.name }}</h4>
+              @if (food.keyNutrient) {
+                <span class="badge bg-soft text-accent px-2 py-1 small rounded-pill mb-2">
+                  {{ food.keyNutrient }}
+                </span>
+              }
+            </div>
+
+            <div class="food-macros-row pt-2 mt-2 border-top border-soft">
+              <div class="d-flex justify-content-between align-items-baseline mb-1">
+                <span class="fw-bold text-accent">{{ food.calories }} kcal</span>
+                <span class="small text-capitalize text-3">{{ food.diet }}</span>
+              </div>
+              <div class="d-flex justify-content-between small text-2">
+                <span><strong>{{ food.protein }}g</strong> P</span>
+                <span><strong>{{ food.carbs }}g</strong> C</span>
+                <span><strong>{{ food.fat }}g</strong> F</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <gg-empty-state
+      icon="bi-basket"
+      title="No foods found"
+      message="Try adjusting your keyword or reset category filters to view all entries."
+    >
+      <button type="button" class="btn btn-primary" (click)="clearFoodFilters()">Reset Filters</button>
+    </gg-empty-state>
+  }
+</section>
+
+<!-- 6. WORKOUT NUTRITION -->
+<section id="workout-nutrition" class="container section-sm" ggReveal>
+  <gg-section-header
+    eyebrow="Performance Protocol"
+    title="Workout Fueling & Recovery"
+    subtitle="Strategic nutrient timing primes muscles for maximum tension output and speeds cellular repair between intense sessions."
+  />
+
+  <div class="row g-4">
+    @for (guide of allGuides(); track guide.id) {
+      <div class="col-md-6 col-lg-3">
+        <article class="gg-card gg-card-hover guide-card h-100 p-4 d-flex flex-column">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="gg-icon-tile" [class.ember]="guide.id === 'pre-workout'" [class.sky]="guide.id === 'hydration'" [class.violet]="guide.id === 'meal-prep'">
+              <i class="bi" [class]="guide.icon" aria-hidden="true"></i>
+            </span>
+            <span class="small text-3 fw-semibold text-uppercase">Guide</span>
+          </div>
+
+          <h3 class="h5 fw-bold mb-2">{{ guide.title }}</h3>
+          <p class="small text-2 mb-3 flex-grow-1">{{ guide.summary }}</p>
+
+          <div class="guide-details-snippet p-2 rounded-2 mb-3 bg-soft small">
+            @if (guide.timing) {
+              <div class="mb-1"><strong class="text-accent">Timing:</strong> {{ guide.timing }}</div>
+            }
+            @if (guide.macroRatio) {
+              <div><strong class="text-sky">Ratio:</strong> {{ guide.macroRatio }}</div>
+            }
+          </div>
+
+          <button type="button" class="btn btn-ghost btn-sm w-100 mt-auto" (click)="openGuideDetails(guide)">
+            Read Protocol <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+          </button>
+        </article>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- 7. HEALTHY RECIPES -->
+<section id="healthy-recipes" class="container section-sm" ggReveal>
+  <gg-section-header
+    eyebrow="Clean Kitchen"
+    title="Chef-Crafted Healthy Recipes"
+    subtitle="Delicious, high-protein meals prepared with whole foods, zero processed fillers, and clear culinary instructions."
+  />
+
+  <!-- Recipes Filter Chips -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <button type="button" class="gg-chip" [class.active]="recipeCategoryFilter() === 'all'" (click)="recipeCategoryFilter.set('all')">
+      All Recipes
+    </button>
+    <button type="button" class="gg-chip" [class.active]="recipeCategoryFilter() === 'breakfast'" (click)="recipeCategoryFilter.set('breakfast')">
+      Breakfast
+    </button>
+    <button type="button" class="gg-chip" [class.active]="recipeCategoryFilter() === 'lunch'" (click)="recipeCategoryFilter.set('lunch')">
+      Lunch
+    </button>
+    <button type="button" class="gg-chip" [class.active]="recipeCategoryFilter() === 'dinner'" (click)="recipeCategoryFilter.set('dinner')">
+      Dinner
+    </button>
+  </div>
+
+  <div class="row g-4">
+    @for (recipe of filteredRecipes(); track recipe.id) {
+      <div class="col-md-6 col-lg-3">
+        <article class="gg-card gg-card-hover recipe-card h-100 p-0 overflow-hidden d-flex flex-column cursor-pointer" (click)="openRecipeDetails(recipe)">
+          <div class="recipe-img-wrap position-relative">
+            <img [src]="recipe.image" [alt]="recipe.name" class="recipe-img w-100 object-fit-cover" loading="lazy" />
+            <span class="badge bg-blur position-absolute top-0 end-0 m-2 px-2 py-1 small">
+              <i class="bi bi-clock me-1" aria-hidden="true"></i>{{ recipe.prepTimeMin + recipe.cookTimeMin }} min
+            </span>
+            <span class="gg-chip gg-chip-sm position-absolute bottom-0 start-0 m-2 text-capitalize" [class.gg-chip-accent]="recipe.diet === 'vegetarian'" [class.gg-chip-sky]="recipe.diet === 'vegan'">
+              {{ recipe.diet }}
+            </span>
+          </div>
+
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <h3 class="h6 fw-bold mb-1 line-clamp-1">{{ recipe.name }}</h3>
+            <p class="small text-2 mb-3 flex-grow-1 line-clamp-2">{{ recipe.tagline }}</p>
+
+            <div class="recipe-macro-pill d-flex align-items-center justify-content-between p-2 rounded-2 mb-3 bg-soft small">
+              <span class="fw-bold text-accent">{{ recipe.macros.calories }} kcal</span>
+              <span class="text-2"><strong>{{ recipe.macros.protein }}g</strong> Protein</span>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-sm w-100" (click)="$event.stopPropagation(); openRecipeDetails(recipe)">
+              View Recipe & Instructions
+            </button>
+          </div>
+        </article>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- 8. NUTRITION ARTICLES -->
+<section id="nutrition-articles" class="container section-sm" ggReveal>
+  <gg-section-header
+    eyebrow="Knowledge Base"
+    title="Evidence-Based Nutrition Guides"
+    subtitle="Demystify protein synthesis, fat metabolism, energy balance, and meal prep logistics with scientific clarity."
+  />
+
+  <div class="row g-4">
+    @for (article of allArticles(); track article.id) {
+      <div class="col-md-6">
+        <article class="gg-card gg-card-hover article-card h-100 p-0 overflow-hidden d-flex flex-column flex-md-row cursor-pointer" (click)="openArticleReader(article)">
+          <div class="article-img-wrap col-md-5 position-relative">
+            <img [src]="article.image" [alt]="article.title" class="article-img w-100 h-100 object-fit-cover" loading="lazy" />
+            <span class="gg-chip gg-chip-sm gg-chip-accent position-absolute top-0 start-0 m-3">
+              {{ article.categoryLabel }}
+            </span>
+          </div>
+          <div class="p-4 col-md-7 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex align-items-center gap-2 small text-3 mb-2">
+                <span><i class="bi bi-clock me-1" aria-hidden="true"></i>{{ article.readTimeMin }} min read</span>
+                <span>·</span>
+                <span>GoGym Science</span>
+              </div>
+              <h3 class="h5 fw-bold mb-2">{{ article.title }}</h3>
+              <p class="small text-2 mb-3">{{ article.excerpt }}</p>
+            </div>
+            <div class="d-flex align-items-center justify-content-between pt-3 border-top border-soft">
+              <span class="small fw-semibold text-accent">Read Full Guide <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span>
+            </div>
+          </div>
+        </article>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- ================= MODALS ================= -->
+
+<!-- 1. Full Meal Plan Detail Modal -->
+<gg-modal [(open)]="isPlanModalOpen" [title]="selectedPlan()?.name || 'Meal Plan Details'" [wide]="true">
+  @if (selectedPlan(); as plan) {
+    <div class="plan-modal-content">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3 border-bottom border-soft">
+        <div>
+          <div class="d-flex gap-2 mb-2">
+            <span class="gg-chip gg-chip-sm" [class.gg-chip-accent]="plan.goal === 'muscle-gain'" [class.gg-chip-ember]="plan.goal === 'weight-loss'" [class.gg-chip-sky]="plan.goal === 'maintenance'">
+              {{ plan.goal === 'muscle-gain' ? 'Muscle Gain' : plan.goal === 'weight-loss' ? 'Fat Loss' : 'Maintenance' }}
+            </span>
+            <span class="gg-chip gg-chip-sm text-capitalize">{{ plan.diet }}</span>
+            <span class="gg-chip gg-chip-sm text-capitalize">{{ plan.cuisine }}</span>
+          </div>
+          <p class="text-2 mb-0">{{ plan.description }}</p>
+        </div>
+        <div class="plan-totals-box text-end p-3 rounded-3 bg-soft">
+          <div class="display-6 fw-black text-accent tabular">{{ plan.totals.calories }} <span class="fs-6 fw-semibold text-3">kcal</span></div>
+          <div class="small text-2">
+            <strong>{{ plan.totals.protein }}g</strong> P · <strong>{{ plan.totals.carbs }}g</strong> C · <strong>{{ plan.totals.fat }}g</strong> F
+          </div>
+        </div>
+      </div>
+
+      <h3 class="h6 fw-bold text-uppercase text-3 mb-3">Daily Meal Breakdown</h3>
+      <div class="d-grid gap-3 mb-4">
+        @for (m of plan.meals; track m.slot) {
+          <div class="meal-slot-item p-3 rounded-3 bg-soft">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-dark text-accent px-2 py-1 rounded-pill small fw-bold">{{ m.time }}</span>
+                <strong class="text-capitalize">{{ m.slot.replace('-', ' ') }}: {{ m.name }}</strong>
+              </div>
+              <div class="small fw-semibold text-accent">
+                {{ m.calories }} kcal ({{ m.protein }}g P · {{ m.carbs }}g C · {{ m.fat }}g F)
+              </div>
+            </div>
+            <ul class="mb-0 ps-3 small text-2">
+              @for (item of m.items; track item) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+
+      <h3 class="h6 fw-bold text-uppercase text-3 mb-2">Nutritionist Pro Tips</h3>
+      <ul class="tips-list ps-3 small text-2 mb-4">
+        @for (tip of plan.tips; track tip) {
+          <li class="mb-1">{{ tip }}</li>
+        }
+      </ul>
+
+      <div class="d-flex justify-content-end gap-2 pt-3 border-top border-soft">
+        <button type="button" class="btn btn-ghost" (click)="isPlanModalOpen.set(false)">Close</button>
+        <button type="button" class="btn btn-primary" (click)="copyPlanSummary(plan)">
+          <i class="bi bi-clipboard-check me-1" aria-hidden="true"></i> Copy Meal Plan
+        </button>
+      </div>
+    </div>
+  }
+</gg-modal>
+
+<!-- 2. Recipe Detail Modal -->
+<gg-modal [(open)]="isRecipeModalOpen" [title]="selectedRecipe()?.name || 'Recipe Details'" [wide]="true">
+  @if (selectedRecipe(); as rec) {
+    <div class="recipe-modal-content">
+      <div class="row g-4 mb-4">
+        <div class="col-md-5">
+          <img [src]="rec.image" [alt]="rec.name" class="w-100 rounded-3 object-fit-cover shadow-sm mb-3" style="max-height: 240px;" />
+          <div class="p-3 rounded-3 bg-soft">
+            <div class="d-flex justify-content-between small mb-2">
+              <span class="text-3">Prep Time</span>
+              <strong class="tabular">{{ rec.prepTimeMin }} min</strong>
+            </div>
+            <div class="d-flex justify-content-between small mb-2">
+              <span class="text-3">Cook Time</span>
+              <strong class="tabular">{{ rec.cookTimeMin }} min</strong>
+            </div>
+            <div class="d-flex justify-content-between small mb-2">
+              <span class="text-3">Servings</span>
+              <strong>{{ rec.servings }}</strong>
+            </div>
+            <div class="d-flex justify-content-between small pt-2 border-top border-soft">
+              <span class="fw-bold text-accent">Calories</span>
+              <strong class="text-accent tabular">{{ rec.macros.calories }} kcal</strong>
+            </div>
+            <div class="d-flex justify-content-between small text-2 mt-1">
+              <span>{{ rec.macros.protein }}g Protein</span>
+              <span>{{ rec.macros.carbs }}g Carbs</span>
+              <span>{{ rec.macros.fat }}g Fat</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-7">
+          <p class="text-2 mb-3">{{ rec.tagline }}</p>
+
+          <h3 class="h6 fw-bold text-uppercase text-3 mb-2">Ingredients</h3>
+          <ul class="ingredients-list ps-3 small text-2 mb-4">
+            @for (ing of rec.ingredients; track ing) {
+              <li class="mb-1">{{ ing }}</li>
+            }
+          </ul>
+
+          <h3 class="h6 fw-bold text-uppercase text-3 mb-2">Preparation Steps</h3>
+          <ol class="instructions-list ps-3 small text-2 mb-0">
+            @for (step of rec.instructions; track step) {
+              <li class="mb-2">{{ step }}</li>
+            }
+          </ol>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end pt-3 border-top border-soft">
+        <button type="button" class="btn btn-primary" (click)="isRecipeModalOpen.set(false)">Done</button>
+      </div>
+    </div>
+  }
+</gg-modal>
+
+<!-- 3. Article Reader Modal -->
+<gg-modal [(open)]="isArticleModalOpen" [title]="selectedArticle()?.title || 'Nutrition Guide'" [wide]="true">
+  @if (selectedArticle(); as art) {
+    <div class="article-modal-content">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="gg-chip gg-chip-sm gg-chip-accent">{{ art.categoryLabel }}</span>
+        <span class="small text-3"><i class="bi bi-clock me-1" aria-hidden="true"></i>{{ art.readTimeMin }} min read</span>
+      </div>
+
+      <div class="key-takeaway-banner p-3 rounded-3 mb-4 bg-soft border-start border-4 border-accent">
+        <strong class="d-block text-accent small text-uppercase mb-1">Key Scientific Takeaway</strong>
+        <p class="small text-body mb-0">{{ art.keyTakeaway }}</p>
+      </div>
+
+      <div class="article-body text-2 mb-4">
+        @for (para of art.contentParagraphs; track para) {
+          <p class="mb-3">{{ para }}</p>
+        }
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 pt-3 border-top border-soft align-items-center justify-content-between">
+        <div class="d-flex gap-1 flex-wrap">
+          @for (tag of art.tags; track tag) {
+            <span class="badge bg-soft text-2 small">#{{ tag }}</span>
+          }
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" (click)="isArticleModalOpen.set(false)">Close Article</button>
+      </div>
+    </div>
+  }
+</gg-modal>
+
+<!-- 4. Guide Protocol Modal -->
+<gg-modal [(open)]="isGuideModalOpen" [title]="selectedGuide()?.title || 'Nutrition Protocol'" [wide]="true">
+  @if (selectedGuide(); as g) {
+    <div class="guide-modal-content">
+      <p class="lead text-2 mb-4">{{ g.summary }}</p>
+
+      <div class="row g-3 mb-4">
+        @if (g.timing) {
+          <div class="col-sm-6">
+            <div class="p-3 rounded-3 bg-soft">
+              <span class="text-label">Target Timing</span>
+              <div class="fw-bold text-accent">{{ g.timing }}</div>
+            </div>
+          </div>
+        }
+        @if (g.macroRatio) {
+          <div class="col-sm-6">
+            <div class="p-3 rounded-3 bg-soft">
+              <span class="text-label">Ideal Nutrient Ratio</span>
+              <div class="fw-bold text-sky">{{ g.macroRatio }}</div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <h3 class="h6 fw-bold text-uppercase text-3 mb-2">Key Principles</h3>
+      <ul class="ps-3 small text-2 mb-4">
+        @for (pt of g.points; track pt) {
+          <li class="mb-2">{{ pt }}</li>
+        }
+      </ul>
+
+      <h3 class="h6 fw-bold text-uppercase text-3 mb-2">Recommended Fueling Examples</h3>
+      <div class="row g-2 mb-4">
+        @for (ex of g.examples; track ex) {
+          <div class="col-sm-6">
+            <div class="p-2 px-3 rounded-2 bg-soft small d-flex align-items-center gap-2">
+              <i class="bi bi-check-circle-fill text-accent" aria-hidden="true"></i>
+              <span>{{ ex }}</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="d-flex justify-content-end pt-3 border-top border-soft">
+        <button type="button" class="btn btn-primary" (click)="isGuideModalOpen.set(false)">Got It</button>
+      </div>
+    </div>
+  }
+</gg-modal>

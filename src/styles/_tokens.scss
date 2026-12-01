@@ -1,0 +1,70 @@
+// GoGym design tokens — Bootstrap variable overrides (compile-time).
+// Runtime, theme-aware tokens live in _theme.scss as CSS custom properties.
+
+// Brand palette
+$gg-lime: #c6f432;
+$gg-lime-deep: #4d6b00;
+$gg-ember: #ff5a36;
+$gg-sky: #2ec5ff;
+$gg-violet: #8b7bff;
+$gg-ink: #0b0d10;
+$gg-paper: #f5f6f1;
+
+// Bootstrap overrides
+$primary: $gg-lime;
+$secondary: #6b7280;
+$success: #22c55e;
+$info: $gg-sky;
+$warning: #f5b324;
+$danger: $gg-ember;
+$dark: $gg-ink;
+$light: $gg-paper;
+
+$font-family-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$headings-font-family: 'Archivo', 'Inter', system-ui, sans-serif;
+$headings-font-weight: 800;
+$display-font-family: 'Archivo', 'Inter', system-ui, sans-serif;
+$display-font-weight: 900;
+$display-line-height: 1;
+$line-height-base: 1.6;
+
+$border-radius: 0.75rem;
+$border-radius-sm: 0.5rem;
+$border-radius-lg: 1.25rem;
+$border-radius-xl: 1.75rem;
+
+$btn-font-weight: 700;
+$btn-padding-y: 0.65rem;
+$btn-padding-x: 1.25rem;
+$btn-padding-y-lg: 0.9rem;
+$btn-padding-x-lg: 1.75rem;
+$btn-border-radius: 50rem;
+$btn-border-radius-lg: 50rem;
+$btn-border-radius-sm: 50rem;
+
+$card-border-radius: $border-radius-lg;
+
+$enable-shadows: false;
+$enable-negative-margins: true;
+$link-decoration: none;
+$min-contrast-ratio: 3;
+
+// Light mode
+$body-bg: $gg-paper;
+$body-color: #12151a;
+$body-secondary-bg: #ffffff;
+$body-tertiary-bg: #eceee6;
+$border-color: rgba(10, 14, 20, 0.1);
+$link-color: $gg-lime-deep;
+$link-hover-color: #3b5300;
+$primary-text-emphasis: $gg-lime-deep;
+
+// Dark mode
+$body-bg-dark: $gg-ink;
+$body-color-dark: #e9ecef;
+$body-secondary-bg-dark: #12161c;
+$body-tertiary-bg-dark: #171c23;
+$border-color-dark: rgba(255, 255, 255, 0.09);
+$primary-text-emphasis-dark: $gg-lime;
+$link-color-dark: $gg-lime;
+$link-hover-color-dark: #d8ff6a;

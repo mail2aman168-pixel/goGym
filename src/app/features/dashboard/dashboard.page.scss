@@ -1,0 +1,39 @@
+.dash-head {
+  padding-block: clamp(2rem, 5vw, 3.5rem) 1.5rem;
+  background: var(--gg-hero-grad);
+  border-bottom: 1px solid var(--gg-border);
+}
+
+.sample-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
+  padding: 0.75rem 1rem; border-radius: var(--gg-radius-lg);
+  background: var(--gg-violet-soft); color: var(--gg-text);
+  > .bi { color: var(--gg-violet); font-size: 1.1rem; }
+}
+
+.today-card {
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--gg-accent-soft), transparent 55%), var(--gg-surface);
+}
+
+.week-strip {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem;
+}
+.wday {
+  display: flex; flex-direction: column; align-items: center; gap: 0.35rem; text-align: center; min-width: 0;
+  padding: 0.75rem 0.4rem; border-radius: var(--gg-radius-lg); border: 1px solid var(--gg-border); background: var(--gg-surface);
+  &.is-today { border-color: var(--gg-accent); box-shadow: 0 0 0 1px var(--gg-accent) inset; }
+}
+.wday-icon {
+  width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--gg-surface-3); color: var(--gg-text-3);
+}
+.done .wday-icon { background: var(--gg-accent); color: var(--gg-accent-ink); }
+.missed .wday-icon { background: var(--gg-ember-soft); color: var(--gg-ember); }
+.today .wday-icon, .pending .wday-icon { background: var(--gg-sky-soft); color: var(--gg-sky); }
+.rest { background: var(--gg-surface-2); }
+
+@media (max-width: 575.98px) {
+  .wday .small { display: none; }
+  .wday { padding-inline: 0.2rem; }
+}

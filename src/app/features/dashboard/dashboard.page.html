@@ -1,0 +1,273 @@
+<section class="dash-head">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+      <div>
+        <span class="eyebrow mb-2">{{ today | date: 'EEEE, MMMM d' }}</span>
+        <h1 class="display-5 fw-black mb-1">{{ greeting() }}, {{ profile.displayName() }}.</h1>
+        <p class="text-2 mb-0">
+          @if (tracker.streak() > 1) {
+            You're on a <strong class="text-accent">{{ tracker.streak() }}-day streak</strong>. Keep it rolling.
+          } @else if (hasHistory()) {
+            Every session counts — let's add another one.
+          } @else {
+            Your personal training hub. Log a workout and this page comes alive.
+          }
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a routerLink="/tracker" class="btn btn-ghost"><i class="bi bi-list-check me-1" aria-hidden="true"></i>Routines</a>
+        <button type="button" class="btn btn-primary" (click)="start(todayInfo()?.routine?.id)"><i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i>{{ tracker.active() ? 'Resume workout' : 'Start workout' }}</button>
+      </div>
+    </div>
+    <gg-tracker-nav />
+  </div>
+</section>
+
+<div class="container section-sm">
+  @if (hasSample()) {
+    <div class="sample-banner mb-4" role="status">
+      <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+      <span class="flex-grow-1">You're viewing <strong>sample data</strong> to explore the dashboard. It isn't your real training history.</span>
+      <button type="button" class="btn btn-sm btn-ghost" (click)="clearSample()">Clear sample data</button>
+    </div>
+  }
+
+  <div class="row g-3 g-lg-4">
+    <!-- Today -->
+    <div class="col-lg-7">
+      <article class="gg-card today-card h-100" aria-labelledby="today-title">
+        <div class="text-label mb-2">Today's workout</div>
+        @if (tracker.active(); as a) {
+          <h2 id="today-title" class="h3 fw-black mb-1">{{ a.session.name }}</h2>
+          <p class="text-2">In progress · {{ tracker.activeElapsedSec() | duration: 'clock' }} elapsed · {{ tracker.activeProgress().done }}/{{ tracker.activeProgress().total }} sets</p>
+          <div class="gg-bar thick mb-4"><span [style.width.%]="tracker.activeProgress().pct"></span></div>
+          <a routerLink="/workout" class="btn btn-primary btn-lg"><i class="bi bi-play-fill me-1" aria-hidden="true"></i>Resume workout</a>
+        } @else if (todayInfo(); as t) {
+          <h2 id="today-title" class="h3 fw-black mb-1">{{ t.routine.name }}</h2>
+          <p class="text-2 mb-3">
+            {{ t.routine.exercises.length }} exercises · ~{{ t.minutes }} min
+            @if (tracker.workedOutToday()) { · <span class="text-accent fw-semibold">already trained today ✓</span> }
+          </p>
+          <div class="d-flex flex-wrap gap-1 mb-4">
+            @for (m of t.muscles; track m) {
+              <span class="gg-chip gg-chip-sm gg-chip-accent">{{ m | label: 'muscle' }}</span>
+            }
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-primary btn-lg" (click)="start(t.routine.id)"><i class="bi bi-play-fill me-1" aria-hidden="true"></i>Start now</button>
+            <a [routerLink]="['/tracker/routine', t.routine.id]" class="btn btn-ghost btn-lg">Review</a>
+          </div>
+        } @else if (tracker.isRestDayToday()) {
+          <h2 id="today-title" class="h3 fw-black mb-1">Rest &amp; recover</h2>
+          <p class="text-2">No session scheduled today. Recovery is where the progress happens:</p>
+          <ul class="list-unstyled d-grid gap-2 mb-4">
+            @for (tip of recoveryTips; track tip) {
+              <li class="d-flex gap-2"><i class="bi bi-check2-circle text-accent" aria-hidden="true"></i><span class="text-2">{{ tip }}</span></li>
+            }
+          </ul>
+          <button type="button" class="btn btn-ghost" (click)="start()">Log an extra session anyway</button>
+        } @else {
+          <h2 id="today-title" class="h3 fw-black mb-1">Nothing scheduled yet</h2>
+          <p class="text-2 mb-4">Follow a ready-made plan to fill your week automatically, or build your own routine.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a routerLink="/plans" class="btn btn-primary">Pick a plan</a>
+            <a routerLink="/tracker/new" class="btn btn-ghost">Create routine</a>
+            <button type="button" class="btn btn-ghost" (click)="start()">Quick workout</button>
+          </div>
+        }
+        @if (activePlan(); as ap) {
+          <div class="small text-3 mt-4 pt-3 border-top border-soft">
+            <i class="bi bi-journal-text me-1" aria-hidden="true"></i>Following <a [routerLink]="['/plans', ap.plan.id]">{{ ap.plan.name }}</a> · {{ ap.days }} days/week
+          </div>
+        }
+      </article>
+    </div>
+
+    <!-- Weekly goal -->
+    <div class="col-lg-5">
+      <article class="gg-card h-100 d-flex flex-column flex-sm-row align-items-center gap-4" aria-labelledby="goal-title">
+        <gg-progress-ring [value]="weeklyGoalPct()" [size]="150" [stroke]="12" [ariaLabel]="'Weekly goal ' + weeklyGoalPct() + '%'">
+          <div class="gg-stat-value">{{ tracker.thisWeekCount() }}<span class="fs-6 text-3">/{{ profile.profile().weeklyTarget }}</span></div>
+          <div class="small text-3">workouts</div>
+        </gg-progress-ring>
+        <div class="flex-grow-1 w-100">
+          <h2 id="goal-title" class="h5 fw-bold">Weekly goal</h2>
+          <dl class="row g-2 small mb-3">
+            <div class="col-4"><dt class="text-3 fw-normal">Completed</dt><dd class="fw-bold fs-5 mb-0 text-accent">{{ weekCounts().completed }}</dd></div>
+            <div class="col-4"><dt class="text-3 fw-normal">Pending</dt><dd class="fw-bold fs-5 mb-0">{{ weekCounts().pending }}</dd></div>
+            <div class="col-4"><dt class="text-3 fw-normal">Missed</dt><dd class="fw-bold fs-5 mb-0 text-ember">{{ weekCounts().missed }}</dd></div>
+          </dl>
+          <a routerLink="/profile" class="small">Change weekly target</a>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Week strip -->
+  <section class="mt-4" aria-labelledby="week-title">
+    <h2 id="week-title" class="visually-hidden">This week</h2>
+    <ol class="week-strip list-unstyled mb-0">
+      @for (d of weekStrip(); track d.date) {
+        <li class="wday" [class]="d.state" [class.is-today]="d.isToday">
+          <span class="text-label">{{ d.label }}</span>
+          <span class="wday-icon" aria-hidden="true">
+            @switch (d.state) {
+              @case ('done') { <i class="bi bi-check-lg"></i> }
+              @case ('missed') { <i class="bi bi-x-lg"></i> }
+              @case ('rest') { <i class="bi bi-moon"></i> }
+              @default { <i class="bi bi-lightning-charge"></i> }
+            }
+          </span>
+          <span class="small fw-semibold text-truncate w-100">{{ d.routine?.name ?? (d.sessions ? d.sessions + ' workout' : 'Rest') }}</span>
+          <span class="visually-hidden">{{ d.dayName }}: {{ d.state }}</span>
+        </li>
+      }
+    </ol>
+  </section>
+
+  @if (!hasHistory()) {
+    <div class="mt-4">
+      <gg-empty-state icon="bi-graph-up-arrow" title="Your stats will appear here" message="Finish your first workout to start tracking streaks, calories, volume and personal records. Want a preview first? Load clearly-labelled sample data and remove it whenever you like.">
+        <a routerLink="/plans" class="btn btn-primary">Browse plans</a>
+        <a routerLink="/tracker/new" class="btn btn-ghost">Create routine</a>
+        <button type="button" class="btn btn-ghost" (click)="loadSample()"><i class="bi bi-magic me-1" aria-hidden="true"></i>Load sample data</button>
+      </gg-empty-state>
+    </div>
+  } @else {
+    <!-- Stats -->
+    <div class="row g-3 mt-1">
+      <div class="col-6 col-xl"><gg-stat-card icon="bi-fire" tone="ember" label="Streak" [value]="tracker.streak()" [unit]="tracker.streak() === 1 ? 'day' : 'days'" [hint]="'Best: ' + tracker.longestStreak() + ' days'" /></div>
+      <div class="col-6 col-xl"><gg-stat-card icon="bi-calendar-check" label="This week" [value]="tracker.thisWeekCount() + '/' + profile.profile().weeklyTarget" unit="workouts" /></div>
+      <div class="col-6 col-xl"><gg-stat-card icon="bi-check2-all" tone="violet" label="Total workouts" [value]="tracker.totalWorkouts()" /></div>
+      <div class="col-6 col-xl"><gg-stat-card icon="bi-clock" tone="sky" label="Time trained" [value]="tracker.totalDurationSec() | duration" /></div>
+      <div class="col-6 col-xl"><gg-stat-card icon="bi-lightning" tone="ember" label="Calories (est.)" [value]="(tracker.totalCalories() | number: '1.0-0') ?? '0'" unit="kcal" hint="Estimate from MET values" /></div>
+      <div class="col-6 col-xl"><gg-stat-card icon="bi-stack" tone="violet" label="Volume lifted" [value]="(tracker.totalVolumeKg() | number: '1.0-0') ?? '0'" unit="kg" /></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-3 g-lg-4 mt-1">
+      <div class="col-lg-5">
+        <article class="gg-card h-100">
+          <h2 class="h6 fw-bold mb-1">Weekly activity</h2>
+          <p class="small text-3 mb-4">Minutes trained per day this week</p>
+          <gg-bar-chart [data]="weekChart()" unit="min" [highlightIndex]="todayChartIndex()" ariaLabel="Minutes trained per day this week" />
+        </article>
+      </div>
+      <div class="col-lg-7">
+        <article class="gg-card h-100">
+          <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-4">
+            <div>
+              <h2 class="h6 fw-bold mb-1">Last 8 weeks</h2>
+              <p class="small text-3 mb-0">Weekly {{ trendUnit() === 'kg' ? 'volume (kg)' : trendUnit() }}</p>
+            </div>
+            <div class="gg-segment" role="group" aria-label="Metric">
+              @for (m of metrics; track m.id) {
+                <button type="button" [attr.aria-pressed]="metric() === m.id" (click)="metric.set(m.id)">{{ m.label }}</button>
+              }
+            </div>
+          </div>
+          <gg-bar-chart [data]="trend()" [unit]="trendUnit()" tone="sky" [highlightIndex]="7" ariaLabel="Weekly training totals for the last 8 weeks" />
+        </article>
+      </div>
+    </div>
+  }
+
+  <div class="row g-3 g-lg-4 mt-1">
+    <!-- PRs -->
+    <div class="col-lg-7">
+      <article class="gg-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0"><i class="bi bi-trophy text-accent me-2" aria-hidden="true"></i>Personal records</h2>
+          <a routerLink="/progress" class="small">Strength progress</a>
+        </div>
+        @if (records().length) {
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead><tr><th scope="col">Exercise</th><th scope="col">Best set</th><th scope="col" class="text-end">Est. 1RM</th></tr></thead>
+              <tbody>
+                @for (r of records(); track r.exerciseId) {
+                  <tr>
+                    <td><a [routerLink]="['/exercises', r.exerciseId]" class="fw-semibold text-body">{{ r.name }}</a><div class="small text-3">{{ r.date | date: 'MMM d' }}</div></td>
+                    <td class="tabular">{{ r.weightKg }} kg × {{ r.reps }}</td>
+                    <td class="text-end fw-bold tabular">{{ r.est1Rm }} kg</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="text-2 small mb-0">Log weighted sets and your best lifts (with estimated one-rep max) will be listed here.</p>
+        }
+      </article>
+    </div>
+
+    <div class="col-lg-5 d-grid gap-3 gap-lg-4">
+      <!-- Goal -->
+      <article class="gg-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0"><i class="bi bi-bullseye text-sky me-2" aria-hidden="true"></i>Body goal</h2>
+          <a routerLink="/progress" class="small">Update</a>
+        </div>
+        @if (progress.goalProgress() != null) {
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-2">Current <strong class="text-body">{{ progress.latestWeight()?.kg }} kg</strong></span>
+            <span class="text-2">Target <strong class="text-body">{{ progress.goal().targetWeightKg }} kg</strong></span>
+          </div>
+          <div class="gg-bar sky thick mb-2" role="progressbar" [attr.aria-valuenow]="progress.goalProgress()" aria-valuemin="0" aria-valuemax="100" aria-label="Goal progress"><span [style.width.%]="progress.goalProgress()"></span></div>
+          <div class="small text-3">{{ progress.goalProgress() }}% of the way there</div>
+        } @else if (progress.latestWeight(); as w) {
+          <p class="small text-2 mb-0">Latest weight {{ w.kg }} kg on {{ w.date }}. Set a target weight to track goal progress.</p>
+        } @else {
+          <p class="small text-2 mb-2">Log your body weight and set a target to see goal progress here.</p>
+          <a routerLink="/progress" class="btn btn-ghost btn-sm">Log weight</a>
+        }
+      </article>
+
+      <!-- Rest days -->
+      <article class="gg-card">
+        <h2 class="h6 fw-bold mb-3"><i class="bi bi-moon-stars text-violet me-2" aria-hidden="true"></i>Upcoming rest days</h2>
+        @if (upcomingRest().length) {
+          <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0">
+            @for (d of upcomingRest(); track d.getTime()) {
+              <li class="gg-chip">{{ d | date: 'EEE, MMM d' }}</li>
+            }
+          </ul>
+        } @else if (hasSchedule()) {
+          <p class="small text-2 mb-0">No rest days in the next week — consider adding one to recover.</p>
+        } @else {
+          <p class="small text-2 mb-0">Set a weekly schedule in <a routerLink="/tracker">My routines</a> to plan training and rest days.</p>
+        }
+      </article>
+    </div>
+  </div>
+
+  <!-- Recent -->
+  @if (recent().length) {
+    <section class="mt-4" aria-labelledby="recent-title">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 id="recent-title" class="h5 fw-bold mb-0">Recent workouts</h2>
+        <a routerLink="/tracker/history" class="small">View all</a>
+      </div>
+      <div class="row g-3">
+        @for (s of recent(); track s.id) {
+          <div class="col-md-4">
+            <a routerLink="/tracker/history" class="gg-card gg-card-hover d-block text-decoration-none text-body h-100">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <span class="fw-bold">{{ s.name }}</span>
+                @if (s.sample) {
+                  <span class="gg-chip gg-chip-sm gg-chip-violet">Sample</span>
+                }
+              </div>
+              <div class="small text-3 mb-2">{{ s.startedAt | date: 'EEE, MMM d · h:mm a' }}</div>
+              <div class="d-flex flex-wrap gap-3 small text-2">
+                <span><i class="bi bi-clock me-1" aria-hidden="true"></i>{{ s.durationSec | duration }}</span>
+                <span><i class="bi bi-stack me-1" aria-hidden="true"></i>{{ setCount(s) }} sets</span>
+                <span><i class="bi bi-fire me-1" aria-hidden="true"></i>~{{ s.caloriesEst }} kcal</span>
+              </div>
+            </a>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</div>

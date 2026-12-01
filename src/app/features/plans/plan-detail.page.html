@@ -1,0 +1,249 @@
+@if (plan(); as p) {
+  <section class="gg-page-head plan-head" [class]="p.accent">
+    <div class="container position-relative">
+      <nav aria-label="Breadcrumb" class="mb-3">
+        <a routerLink="/plans" class="small text-2"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>All plans</a>
+      </nav>
+      <div class="row g-4 align-items-end">
+        <div class="col-lg-8">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <gg-difficulty-badge [level]="p.level" />
+            @if (following()) {
+              <span class="gg-chip gg-chip-sm"><i class="bi bi-check2-circle" aria-hidden="true"></i>Following · {{ followingDays() }} days/week</span>
+            }
+          </div>
+          <h1 class="display-5 fw-black mb-2">{{ p.name }}<span class="text-accent">.</span></h1>
+          <p class="lead text-2 measure mb-3">{{ p.tagline }}</p>
+          <p class="text-2 measure mb-0">{{ p.description }}</p>
+        </div>
+        <div class="col-lg-4">
+          <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+            <button type="button" class="btn btn-ghost" (click)="toggleSave()" [attr.aria-pressed]="saved()">
+              <i class="bi me-1" [class.bi-bookmark-fill]="saved()" [class.bi-bookmark]="!saved()" aria-hidden="true"></i>{{ saved() ? 'Saved' : 'Save plan' }}
+            </button>
+            @if (following()) {
+              <button type="button" class="btn btn-ghost" (click)="stopFollowing()"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Stop following</button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <dl class="facts row g-3 mt-4 mb-0">
+        <div class="col-6 col-md-3"><dt>Duration</dt><dd>{{ p.durationWeeks }} weeks</dd></div>
+        <div class="col-6 col-md-3"><dt>Session</dt><dd>~{{ p.sessionDurationMin }} min</dd></div>
+        <div class="col-6 col-md-3"><dt>Exercises</dt><dd>{{ exerciseCount() }}</dd></div>
+        <div class="col-6 col-md-3">
+          <dt>Intensity</dt>
+          <dd class="intensity" [attr.aria-label]="p.intensity + ' out of 5'">
+            @for (i of [1, 2, 3, 4, 5]; track i) {
+              <i class="bi" [class.bi-circle-fill]="i <= p.intensity" [class.text-accent]="i <= p.intensity" [class.bi-circle]="i > p.intensity" [class.text-3]="i > p.intensity" aria-hidden="true"></i>
+            }
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="container section-sm">
+    <div class="row g-4">
+      <!-- Main column -->
+      <div class="col-lg-8 d-flex flex-column gap-4">
+        <!-- Weekly schedule -->
+        <article class="gg-card">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+              <h2 class="h5 fw-bold mb-1">Weekly schedule</h2>
+              <p class="small text-2 mb-0">Pick how many days you can train — the layout adapts.</p>
+            </div>
+            @if (dayOptions().length > 1) {
+              <div class="gg-segment" role="group" aria-label="Training days per week">
+                @for (d of dayOptions(); track d) {
+                  <button type="button" [attr.aria-pressed]="days() === d" (click)="days.set(d)">{{ d }} days</button>
+                }
+              </div>
+            }
+          </div>
+
+          <ol class="week list-unstyled mb-3">
+            @for (d of week(); track d.dayIndex) {
+              <li class="day" [class.rest]="!d.session" [class.today]="d.dayIndex === todayIndex">
+                <span class="small text-3 fw-semibold">{{ d.dayName.slice(0, 3) }}@if (d.dayIndex === todayIndex) { <span class="visually-hidden">(today)</span> }</span>
+                @if (d.session; as s) {
+                  <button type="button" class="day-session" (click)="openSession.set(s.id)" [attr.aria-label]="d.dayName + ': ' + s.name">
+                    <span class="fw-bold d-block">{{ s.name }}</span>
+                    <span class="small text-3">{{ s.durationMin }} min</span>
+                  </button>
+                } @else {
+                  <span class="small text-3"><i class="bi bi-moon-stars me-1" aria-hidden="true"></i>Rest</span>
+                }
+              </li>
+            }
+          </ol>
+
+          @let sum = weeklySummary();
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="gg-chip gg-chip-sm"><i class="bi bi-calendar-check" aria-hidden="true"></i>{{ sum.days }} training · {{ sum.rest }} rest</span>
+            <span class="gg-chip gg-chip-sm"><i class="bi bi-stopwatch" aria-hidden="true"></i>{{ sum.minutes }} min / week</span>
+            <span class="gg-chip gg-chip-sm"><i class="bi bi-layers" aria-hidden="true"></i>{{ sum.sets }} sets</span>
+            <span class="gg-chip gg-chip-sm"><i class="bi bi-person-arms-up" aria-hidden="true"></i>{{ sum.muscles }} muscle groups</span>
+          </div>
+
+          @if (following() && followingDays() === days()) {
+            <p class="small text-2 mb-0"><i class="bi bi-check2-circle text-accent me-1" aria-hidden="true"></i>This is your current schedule.</p>
+          } @else {
+            <button type="button" class="btn btn-primary" (click)="follow()">
+              <i class="bi bi-play-fill me-1" aria-hidden="true"></i>{{ following() ? 'Switch to ' + days() + ' days/week' : 'Follow this plan' }}
+            </button>
+          }
+        </article>
+
+        <!-- Sessions -->
+        <div>
+          <gg-section-header eyebrow="Sessions" [title]="p.sessions.length + ' training days'" />
+          <div class="d-flex flex-column gap-3">
+            @for (s of p.sessions; track s.id) {
+              @let open = openSession() === s.id;
+              <article class="gg-card p-0 session" [class.open]="open">
+                <button type="button" class="session-toggle" (click)="toggleSession(s.id)" [attr.aria-expanded]="open" [attr.aria-controls]="'session-' + s.id">
+                  <span class="flex-grow-1 text-start">
+                    <span class="h6 fw-bold d-block mb-1">{{ s.name }}</span>
+                    <span class="small text-2 d-block">{{ s.focus }}</span>
+                    <span class="small text-3">
+                      {{ s.durationMin }} min · {{ s.exercises.length }} exercises · {{ sessionSets(s) }} sets
+                      @if (sessionUsage().get(s.id); as n) { · {{ n }}× per week }
+                    </span>
+                  </span>
+                  <i class="bi bi-chevron-down chevron" aria-hidden="true"></i>
+                </button>
+
+                @if (open) {
+                  <div class="session-body" [id]="'session-' + s.id">
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                      @for (m of s.muscles; track m) {
+                        <span class="gg-chip gg-chip-sm"><i class="bi" [class]="m | icon: 'muscle'" aria-hidden="true"></i>{{ m | label: 'muscle' }}</span>
+                      }
+                    </div>
+
+                    <p class="small mb-3"><strong>Warm-up:</strong> <span class="text-2">{{ s.warmup }}</span></p>
+
+                    <ol class="list-unstyled d-flex flex-column gap-2 mb-3">
+                      @for (row of sessionRows().get(s.id) ?? []; track $index) {
+                        <li class="ex-row">
+                          @if (row.exercise; as e) {
+                            <gg-exercise-demo class="ex-thumb" [motion]="e.demo.motion" [prop]="e.demo.prop" [scenery]="e.demo.scenery" [highlight]="e.primaryMuscles ?? e.primaryMuscle" [secondary]="e.secondaryMuscles" [label]="e.name" compact />
+                          } @else {
+                            <span class="ex-thumb ex-thumb-empty" aria-hidden="true"><i class="bi bi-activity"></i></span>
+                          }
+                          <div class="flex-grow-1 min-w-0">
+                            @if (row.exercise; as e) {
+                              <a class="fw-semibold" [routerLink]="['/exercises', e.id]">{{ e.name }}</a>
+                            } @else {
+                              <span class="fw-semibold">{{ row.item.exerciseId }}</span>
+                            }
+                            @if (row.item.notes) {
+                              <span class="small text-3 d-block">{{ row.item.notes }}</span>
+                            }
+                          </div>
+                          <dl class="ex-meta mb-0">
+                            <div><dt>Sets</dt><dd>{{ row.item.sets }}</dd></div>
+                            <div><dt>Reps</dt><dd>{{ row.item.reps }}</dd></div>
+                            <div><dt>Rest</dt><dd>{{ restLabel(row.item.restSec) }}</dd></div>
+                          </dl>
+                        </li>
+                      }
+                    </ol>
+
+                    <p class="small mb-3"><strong>Cool-down:</strong> <span class="text-2">{{ s.cooldown }}</span></p>
+
+                    <div class="d-flex flex-wrap gap-2">
+                      <button type="button" class="btn btn-primary btn-sm" (click)="startSession(s)"><i class="bi bi-play-fill me-1" aria-hidden="true"></i>Start this workout</button>
+                      <button type="button" class="btn btn-ghost btn-sm" (click)="saveSession(s)"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Save as routine</button>
+                    </div>
+                  </div>
+                }
+              </article>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="col-lg-4 d-flex flex-column gap-4">
+        <div class="gg-card">
+          <h2 class="h6 fw-bold mb-3">Goals</h2>
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            @for (g of p.goals; track g) {
+              <span class="gg-chip gg-chip-sm"><i class="bi" [class]="g | icon: 'goal'" aria-hidden="true"></i>{{ g | label: 'goal' }}</span>
+            }
+          </div>
+          <h2 class="h6 fw-bold mb-3">Target muscles</h2>
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            @for (m of p.targetMuscles; track m) {
+              <span class="gg-chip gg-chip-sm">{{ m | label: 'muscle' }}</span>
+            }
+          </div>
+          <h2 class="h6 fw-bold mb-2">Equipment</h2>
+          <p class="small text-2 mb-2"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ equipmentAccessLabel() }}</p>
+          @if (p.equipment.length) {
+            <div class="d-flex flex-wrap gap-1">
+              @for (eq of p.equipment; track eq) {
+                <span class="gg-chip gg-chip-sm"><i class="bi" [class]="eq | icon: 'equipment'" aria-hidden="true"></i>{{ eq | label: 'equipment' }}</span>
+              }
+            </div>
+          }
+        </div>
+
+        @if (levelMeta(); as lvl) {
+          <div class="gg-card">
+            <h2 class="h6 fw-bold mb-2"><i class="bi me-2" [class]="lvl.icon" aria-hidden="true"></i>Who it's for</h2>
+            <p class="small text-2 mb-0">{{ lvl.label }} — {{ lvl.description }}</p>
+          </div>
+        }
+
+        @if (p.instructions.length) {
+          <div class="gg-card">
+            <h2 class="h6 fw-bold mb-3">How to run it</h2>
+            <ol class="small text-2 ps-3 mb-0 d-flex flex-column gap-2">
+              @for (i of p.instructions; track $index) {
+                <li>{{ i }}</li>
+              }
+            </ol>
+          </div>
+        }
+
+        <div class="gg-card">
+          <h2 class="h6 fw-bold mb-2">Progression</h2>
+          <p class="small text-2 mb-0">{{ p.progression }}</p>
+        </div>
+
+        @if (p.recovery.length) {
+          <div class="gg-card">
+            <h2 class="h6 fw-bold mb-3">Recovery</h2>
+            <ul class="small text-2 ps-3 mb-0 d-flex flex-column gap-2">
+              @for (r of p.recovery; track $index) {
+                <li>{{ r }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </aside>
+    </div>
+
+    @if (similar().length) {
+      <div class="mt-5">
+        <gg-section-header eyebrow="Keep exploring" title="Similar plans" />
+        <div class="row g-4">
+          @for (o of similar(); track trackPlan(o)) {
+            <div class="col-md-6 col-lg-4"><gg-plan-card [plan]="o" /></div>
+          }
+        </div>
+      </div>
+    }
+  </section>
+} @else {
+  <section class="container section">
+    <gg-empty-state icon="bi-journal-x" title="Plan not found" message="This workout plan doesn't exist or was removed.">
+      <a routerLink="/plans" class="btn btn-primary btn-sm">Browse plans</a>
+    </gg-empty-state>
+  </section>
+}

@@ -1,0 +1,118 @@
+<gg-page-header eyebrow="Workout tracker" title="My routines" subtitle="Build custom workouts, map them to your week, and start a session in one tap.">
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-ghost" (click)="start()"><i class="bi bi-lightning me-1" aria-hidden="true"></i>Quick workout</button>
+    <a routerLink="/tracker/new" class="btn btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New routine</a>
+  </div>
+  <gg-tracker-nav below />
+</gg-page-header>
+
+<div class="container section-sm">
+  @if (tracker.active(); as a) {
+    <div class="alert d-flex flex-wrap align-items-center gap-3 gg-card-flat mb-4" role="status">
+      <span class="gg-icon-tile ember"><i class="bi bi-record-circle" aria-hidden="true"></i></span>
+      <div class="flex-grow-1"><strong>{{ a.session.name }}</strong> is in progress.</div>
+      <a routerLink="/workout" class="btn btn-primary btn-sm">Resume workout</a>
+    </div>
+  }
+
+  <!-- Weekly schedule -->
+  <section class="mb-5" aria-labelledby="sched-title">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+      <div>
+        <h2 id="sched-title" class="h4 fw-black mb-1">Weekly schedule</h2>
+        <p class="text-2 small mb-0">
+          {{ scheduledCount() }} training {{ scheduledCount() === 1 ? 'day' : 'days' }} planned.
+          @if (activePlan(); as ap) {
+            Following <a [routerLink]="['/plans', ap.plan.id]">{{ ap.plan.name }}</a> ({{ ap.days }} days/week).
+          }
+        </p>
+      </div>
+      @if (scheduledCount()) {
+        <button type="button" class="btn btn-ghost btn-sm" (click)="clearWeek()"><i class="bi bi-eraser me-1" aria-hidden="true"></i>Clear week</button>
+      }
+    </div>
+    <div class="row row-cols-2 row-cols-md-4 row-cols-xl-7 g-2">
+      @for (d of days; track d; let i = $index) {
+        @let rid = tracker.schedule()[i];
+        <div class="col">
+          <div class="day" [class.today]="i === tracker.todayIndex()" [class.rest]="!rid">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold small">{{ d }}</span>
+              @if (i === tracker.todayIndex()) {
+                <span class="gg-chip gg-chip-sm gg-chip-accent">Today</span>
+              }
+            </div>
+            <label class="visually-hidden" [for]="'day-' + i">Workout for {{ d }}</label>
+            <select class="form-select" [id]="'day-' + i" [value]="rid ?? ''" (change)="setDay(i, $any($event.target).value)" [disabled]="!tracker.routines().length">
+              <option value="">Rest day</option>
+              @for (r of tracker.routines(); track r.id) {
+                <option [value]="r.id" [selected]="r.id === rid">{{ r.name }}</option>
+              }
+            </select>
+            @if (rid) {
+              <button type="button" class="btn btn-link btn-sm px-0 mt-1 text-accent" (click)="start(rid)">Start <i class="bi bi-play-fill" aria-hidden="true"></i></button>
+            } @else {
+              <div class="small text-3 mt-2"><i class="bi bi-moon me-1" aria-hidden="true"></i>Recover</div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Routine list -->
+  <section aria-labelledby="routines-title">
+    <h2 id="routines-title" class="h4 fw-black mb-3">Routines <span class="text-3 fw-semibold fs-6">{{ cards().length }}</span></h2>
+    @if (cards().length) {
+      <div class="row g-3">
+        @for (c of cards(); track c.routine.id) {
+          <div class="col-md-6 col-xl-4">
+            <article class="gg-card gg-card-hover h-100 d-flex flex-column">
+              <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                <h3 class="h5 fw-bold mb-0 min-w-0">
+                  <a class="gg-card-link" [routerLink]="['/tracker/routine', c.routine.id]">{{ c.routine.name }}</a>
+                </h3>
+                @if (c.routine.source) {
+                  <span class="gg-chip gg-chip-sm gg-chip-sky flex-shrink-0">From plan</span>
+                }
+              </div>
+              @if (c.routine.notes) {
+                <p class="small text-2 mb-2">{{ c.routine.notes }}</p>
+              }
+              <div class="d-flex flex-wrap gap-3 small text-2 mb-3">
+                <span><i class="bi bi-list-ol me-1" aria-hidden="true"></i>{{ c.routine.exercises.length }} exercises</span>
+                <span><i class="bi bi-stack me-1" aria-hidden="true"></i>{{ c.sets }} sets</span>
+                <span><i class="bi bi-clock me-1" aria-hidden="true"></i>~{{ c.minutes }} min</span>
+              </div>
+              <div class="d-flex flex-wrap gap-1 mb-3">
+                @for (m of c.muscles; track m) {
+                  <span class="gg-chip gg-chip-sm gg-chip-accent">{{ m | label: 'muscle' }}</span>
+                }
+              </div>
+              <div class="d-flex flex-wrap gap-2 mt-auto gg-above-link">
+                <button type="button" class="btn btn-primary btn-sm" (click)="start(c.routine.id)" [disabled]="!c.routine.exercises.length"><i class="bi bi-play-fill me-1" aria-hidden="true"></i>Start</button>
+                <a class="btn btn-ghost btn-sm" [routerLink]="['/tracker/routine', c.routine.id]"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit</a>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="duplicate(c.routine)"><i class="bi bi-copy me-1" aria-hidden="true"></i>Duplicate</button>
+                <button type="button" class="btn btn-danger-soft btn-sm ms-auto" (click)="askDelete(c.routine)" [attr.aria-label]="'Delete ' + c.routine.name"><i class="bi bi-trash" aria-hidden="true"></i></button>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+    } @else {
+      <gg-empty-state icon="bi-list-check" title="No routines yet" message="Create your own routine from the exercise library, or import a ready-made session from one of our workout plans.">
+        <a routerLink="/tracker/new" class="btn btn-primary">Create routine</a>
+        <a routerLink="/plans" class="btn btn-ghost">Browse plans</a>
+        <a routerLink="/exercises" class="btn btn-ghost">Exercise library</a>
+      </gg-empty-state>
+    }
+  </section>
+</div>
+
+<gg-modal title="Delete routine?" [(open)]="confirmOpen">
+  <p class="text-2">“{{ pendingDelete()?.name }}” will be removed and any schedule days using it become rest days. Your workout history is kept.</p>
+  <div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-ghost" (click)="confirmOpen.set(false)">Cancel</button>
+    <button type="button" class="btn btn-danger-soft" (click)="confirmDelete()">Delete routine</button>
+  </div>
+</gg-modal>

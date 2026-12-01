@@ -1,0 +1,46 @@
+.level-card {
+  position: relative;
+  display: block;
+  padding: 1.25rem;
+  border-radius: var(--gg-radius-lg);
+  border: 1px solid var(--gg-border);
+  background: var(--gg-surface);
+  color: var(--gg-text);
+  box-shadow: var(--gg-shadow);
+  transition: transform 0.2s var(--gg-ease), border-color 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+
+  &:hover { transform: translateY(-3px); box-shadow: var(--gg-shadow-lg); }
+
+  .check {
+    position: absolute; top: 0.9rem; right: 0.9rem;
+    display: none; place-items: center;
+    width: 1.6rem; height: 1.6rem; border-radius: 50%;
+    background: var(--gg-accent); color: var(--gg-accent-ink);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--gg-accent);
+    box-shadow: 0 0 0 2px var(--gg-accent-soft), var(--gg-shadow);
+    .check { display: grid; }
+    .text-3 { visibility: hidden; }
+  }
+  &.sky[aria-pressed='true'] { border-color: var(--gg-sky); }
+  &.ember[aria-pressed='true'] { border-color: var(--gg-ember); }
+}
+
+.filter-bar { position: relative; z-index: 2; margin-top: -1.25rem; }
+
+.search-icon {
+  position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+  color: var(--gg-text-3); pointer-events: none;
+}
+
+.compare th, .compare td { padding: 0.9rem 1.1rem; white-space: nowrap; }
+.compare thead th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gg-text-3); font-weight: 600; }
+
+.steps .num {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 2rem; height: 2rem; border-radius: 50%;
+  background: var(--gg-accent); color: var(--gg-accent-ink); font-weight: 800;
+}

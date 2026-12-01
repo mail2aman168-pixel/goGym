@@ -1,0 +1,136 @@
+@let f = filters();
+<section class="gg-page-head">
+  <div class="container position-relative">
+    <span class="eyebrow mb-3">Workout plans</span>
+    <h1 class="display-4 fw-black mb-3">Train with a plan<span class="text-accent">.</span></h1>
+    <p class="lead text-2 measure mb-4">
+      {{ levelCounts()['beginner'] + levelCounts()['intermediate'] + levelCounts()['advanced'] }} structured programs with weekly schedules, sets, reps and rest — from your first session to powerlifting peaks.
+    </p>
+
+    <div class="row g-3" role="group" aria-label="Filter by level">
+      @for (l of levels; track l.id) {
+        <div class="col-md-4">
+          <button type="button" class="level-card w-100 text-start" [class]="l.accent" [attr.aria-pressed]="f.level === l.id" (click)="setLevel(l.id)">
+            <span class="d-flex align-items-center justify-content-between mb-2">
+              <span class="gg-icon-tile" [class]="l.accent === 'lime' ? '' : l.accent"><i class="bi" [class]="l.icon" aria-hidden="true"></i></span>
+              <span class="small fw-semibold text-3">{{ levelCounts()[l.id] ?? 0 }} plans</span>
+            </span>
+            <span class="d-block h5 fw-black mb-1">{{ l.label }}</span>
+            <span class="d-block small text-2">{{ l.description }}</span>
+            <span class="check" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="container section-sm">
+  <!-- Filter bar -->
+  <div class="gg-card filter-bar mb-4">
+    <div class="row g-3 align-items-end">
+      <div class="col-lg-4">
+        <label class="form-label" for="plan-search">Search plans</label>
+        <div class="position-relative">
+          <i class="bi bi-search search-icon" aria-hidden="true"></i>
+          <input id="plan-search" type="search" class="form-control ps-5" placeholder="e.g. push pull legs, glutes, home" [formControl]="search" />
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <label class="form-label" for="plan-duration">Max session</label>
+        <select id="plan-duration" class="form-select" [value]="f.maxDuration ?? ''" (change)="onSelect('maxDuration', $any($event.target).value)">
+          <option value="">Any length</option>
+          @for (d of durations; track d) {
+            <option [value]="d" [selected]="f.maxDuration === d">≤ {{ d }} min</option>
+          }
+        </select>
+      </div>
+      <div class="col-6 col-md-4 col-lg-3">
+        <label class="form-label" for="plan-equipment">Equipment</label>
+        <select id="plan-equipment" class="form-select" (change)="onSelect('equipment', $any($event.target).value)">
+          <option value="" [selected]="f.equipment === 'all'">Any equipment</option>
+          @for (a of accessOptions; track a.id) {
+            <option [value]="a.id" [selected]="f.equipment === a.id">{{ a.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <label class="form-label" for="plan-days">Training days / week</label>
+        <select id="plan-days" class="form-select" (change)="onSelect('days', $any($event.target).value)">
+          <option value="" [selected]="!f.days">Any</option>
+          @for (d of dayOptions; track d) {
+            <option [value]="d" [selected]="f.days === d">{{ d }} days</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="d-flex flex-column flex-lg-row gap-3 mt-3 pt-3 border-top border-soft">
+      <div class="gg-segment flex-shrink-0" role="group" aria-label="Level">
+        <button type="button" [attr.aria-pressed]="f.level === 'all'" (click)="patch({ level: 'all' })">All levels</button>
+        @for (l of levels; track l.id) {
+          <button type="button" [attr.aria-pressed]="f.level === l.id" (click)="patch({ level: l.id })">{{ l.label }}</button>
+        }
+      </div>
+      <div class="gg-chip-row-scroll align-items-center" role="group" aria-label="Goal">
+        @for (g of goals; track g.id) {
+          <button type="button" class="gg-chip" [attr.aria-pressed]="f.goal === g.id" (click)="setGoal(g.id)">
+            <i class="bi" [class]="g.icon" aria-hidden="true"></i>{{ g.label }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <p class="mb-0 text-2" aria-live="polite">
+      <strong class="text-body">{{ results().length }}</strong> {{ results().length === 1 ? 'plan' : 'plans' }} found
+    </p>
+    @if (activeCount()) {
+      <button type="button" class="btn btn-ghost btn-sm" (click)="clear()"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Clear {{ activeCount() }} filter{{ activeCount() > 1 ? 's' : '' }}</button>
+    }
+  </div>
+
+  @if (results().length) {
+    <div class="row g-4">
+      @for (p of results(); track p.id) {
+        <div class="col-sm-6 col-lg-4 col-xxl-3"><gg-plan-card [plan]="p" /></div>
+      }
+    </div>
+  } @else {
+    <gg-empty-state icon="bi-funnel" title="No plans match those filters" message="Try a different level, remove the duration limit, or broaden the equipment filter.">
+      <button type="button" class="btn btn-primary" (click)="clear()">Clear all filters</button>
+    </gg-empty-state>
+  }
+</section>
+
+<!-- How to choose -->
+<section class="container section-sm" ggReveal>
+  <gg-section-header eyebrow="Guide" title="How to choose a plan" subtitle="Match the plan to your experience, schedule and goal — then commit for at least 6 weeks." />
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="gg-card h-100 p-0 overflow-hidden">
+        <div class="table-responsive">
+          <table class="table mb-0 align-middle compare">
+            <caption class="visually-hidden">Comparison of training levels</caption>
+            <thead>
+              <tr><th scope="col">Level</th><th scope="col">Experience</th><th scope="col">Days</th><th scope="col">Session</th><th scope="col">Intensity</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row" class="text-accent">Beginner</th><td>0–6 months</td><td>3–5</td><td>25–50 min</td><td>Low–moderate</td></tr>
+              <tr><th scope="row" class="text-sky">Intermediate</th><td>6–24 months</td><td>4–6</td><td>35–65 min</td><td>Moderate–high</td></tr>
+              <tr><th scope="row" class="text-ember">Advanced</th><td>2+ years</td><td>5–6</td><td>45–80 min</td><td>High</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <ol class="list-unstyled d-grid gap-3 mb-0 steps">
+        <li class="gg-card-flat d-flex gap-3"><span class="num">1</span><span><strong class="d-block">Be honest about experience</strong><span class="small text-2">If you can't yet squat, hinge and press with good form, start at beginner.</span></span></li>
+        <li class="gg-card-flat d-flex gap-3"><span class="num">2</span><span><strong class="d-block">Pick days you can sustain</strong><span class="small text-2">Consistency beats volume. Choose the lowest day option you will never miss.</span></span></li>
+        <li class="gg-card-flat d-flex gap-3"><span class="num">3</span><span><strong class="d-block">Follow it and track</strong><span class="small text-2">Hit "Follow this plan" to load it into your tracker and log every session.</span></span></li>
+      </ol>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,81 @@
+// Runtime theme tokens. Components reference these custom properties, never raw hex values.
+:root,
+[data-bs-theme='light'] {
+  --gg-bg: #f5f6f1;
+  --gg-surface: #ffffff;
+  --gg-surface-2: #eef0e8;
+  --gg-surface-3: #e1e4d8;
+  --gg-border: rgba(10, 14, 20, 0.1);
+  --gg-text: #12151a;
+  --gg-text-2: #444b56;
+  --gg-text-3: #5f6672;
+  --gg-accent: #c6f432;
+  --gg-accent-hover: #d6ff4d;
+  --gg-accent-ink: #0b0d10;
+  --gg-accent-text: #4d6b00;
+  --gg-accent-soft: rgba(124, 170, 0, 0.14);
+  --gg-ember: #d63c18;
+  --gg-ember-soft: rgba(224, 68, 32, 0.12);
+  --gg-sky: #0a7fae;
+  --gg-sky-soft: rgba(11, 143, 196, 0.12);
+  --gg-violet: #5b4bd6;
+  --gg-violet-soft: rgba(106, 90, 224, 0.12);
+  --gg-good: #15803d;
+  --gg-warn: #b45309;
+  --gg-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px rgba(16, 24, 40, 0.06);
+  --gg-shadow-lg: 0 24px 60px rgba(16, 24, 40, 0.14);
+  --gg-hero-grad: radial-gradient(1200px 600px at 80% -10%, rgba(198, 244, 50, 0.38), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(46, 197, 255, 0.16), transparent 60%);
+  --gg-grid-line: rgba(10, 14, 20, 0.08);
+  --gg-figure: #12151a;
+  --gg-figure-far: rgba(18, 21, 26, 0.3);
+  --gg-header-bg: rgba(245, 246, 241, 0.85);
+  // Chart series — fixed order, never cycled.
+  --gg-series-1: #6e9a00;
+  --gg-series-2: #0a7fae;
+  --gg-series-3: #d63c18;
+}
+
+[data-bs-theme='dark'] {
+  --gg-bg: #0b0d10;
+  --gg-surface: #12161c;
+  --gg-surface-2: #181d25;
+  --gg-surface-3: #232a35;
+  --gg-border: rgba(255, 255, 255, 0.08);
+  --gg-text: #eef1f4;
+  --gg-text-2: #b3bac4;
+  --gg-text-3: #8d96a3;
+  --gg-accent: #c6f432;
+  --gg-accent-hover: #d6ff4d;
+  --gg-accent-ink: #0b0d10;
+  --gg-accent-text: #c6f432;
+  --gg-accent-soft: rgba(198, 244, 50, 0.12);
+  --gg-ember: #ff6a48;
+  --gg-ember-soft: rgba(255, 90, 54, 0.14);
+  --gg-sky: #4fd0ff;
+  --gg-sky-soft: rgba(46, 197, 255, 0.14);
+  --gg-violet: #a397ff;
+  --gg-violet-soft: rgba(139, 123, 255, 0.16);
+  --gg-good: #4ade80;
+  --gg-warn: #fbbf24;
+  --gg-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.3);
+  --gg-shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.55);
+  --gg-hero-grad: radial-gradient(1200px 600px at 80% -10%, rgba(198, 244, 50, 0.15), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(46, 197, 255, 0.11), transparent 60%);
+  --gg-grid-line: rgba(255, 255, 255, 0.07);
+  --gg-figure: #eef1f4;
+  --gg-figure-far: rgba(238, 241, 244, 0.3);
+  --gg-header-bg: rgba(11, 13, 16, 0.8);
+  --gg-series-1: #c6f432;
+  --gg-series-2: #4fd0ff;
+  --gg-series-3: #ff6a48;
+}
+
+:root {
+  --gg-radius: 0.75rem;
+  --gg-radius-lg: 1.25rem;
+  --gg-radius-xl: 1.75rem;
+  --gg-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --gg-header-h: 68px;
+  --gg-tabbar-h: 64px;
+}

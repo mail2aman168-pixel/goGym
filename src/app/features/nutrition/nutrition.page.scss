@@ -1,0 +1,207 @@
+.nutrition-hero {
+  padding-bottom: 2.5rem;
+
+  .hero-visual-card {
+    position: relative;
+    border-radius: var(--gg-radius-xl);
+    overflow: hidden;
+
+    .hero-img {
+      border-radius: var(--gg-radius-xl);
+      height: 380px;
+      transition: transform 0.4s var(--gg-ease);
+
+      @media (max-width: 991px) {
+        height: 260px;
+      }
+    }
+
+    &:hover .hero-img {
+      transform: scale(1.03);
+    }
+
+    .hero-badge-overlay {
+      position: absolute;
+      bottom: 1.25rem;
+      left: 1.25rem;
+      right: 1.25rem;
+      background: rgba(11, 13, 16, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--gg-radius-lg);
+      color: #fff;
+    }
+  }
+}
+
+.goal-card {
+  transition: transform 0.25s var(--gg-ease), border-color 0.25s var(--gg-ease), box-shadow 0.25s var(--gg-ease);
+
+  .goal-img-wrap {
+    height: 180px;
+    overflow: hidden;
+
+    .goal-img {
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s var(--gg-ease);
+    }
+
+    .goal-gradient-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.45), transparent);
+    }
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+
+    .goal-img {
+      transform: scale(1.05);
+    }
+  }
+
+  &.active {
+    border-color: var(--gg-accent) !important;
+    box-shadow: 0 0 0 2px var(--gg-accent);
+  }
+}
+
+.calculator-card {
+  background: var(--gg-surface);
+  border: 1px solid var(--gg-border);
+
+  .calc-results-box {
+    background: var(--gg-surface-2);
+    border: 1px solid var(--gg-border);
+  }
+
+  .macro-bar-stacked {
+    background: var(--gg-surface-3);
+
+    .bg-accent {
+      background-color: var(--gg-accent) !important;
+    }
+
+    .bg-sky {
+      background-color: var(--gg-sky) !important;
+    }
+
+    .bg-ember {
+      background-color: var(--gg-ember) !important;
+    }
+  }
+
+  .legend-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .macro-stat-tile {
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-border);
+  }
+
+  .hydration-strip {
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-border);
+  }
+}
+
+.meal-plan-card {
+  .plan-img-wrap {
+    height: 190px;
+    position: relative;
+
+    .plan-img {
+      height: 100%;
+    }
+
+    .plan-img-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.6));
+    }
+
+    .bg-blur {
+      background: rgba(11, 13, 16, 0.75);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+  }
+
+  .plan-stats-strip {
+    background: var(--gg-surface-2);
+    border: 1px solid var(--gg-border);
+  }
+}
+
+.food-item-card {
+  background: var(--gg-surface);
+  border: 1px solid var(--gg-border);
+  transition: transform 0.2s var(--gg-ease), border-color 0.2s var(--gg-ease);
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--gg-accent);
+  }
+}
+
+.recipe-card {
+  .recipe-img-wrap {
+    height: 170px;
+
+    .recipe-img {
+      height: 100%;
+    }
+
+    .bg-blur {
+      background: rgba(11, 13, 16, 0.75);
+      backdrop-filter: blur(8px);
+      color: #fff;
+    }
+  }
+}
+
+.article-card {
+  .article-img-wrap {
+    min-height: 200px;
+    @media (min-width: 768px) {
+      min-height: auto;
+    }
+  }
+}
+
+.guide-card {
+  transition: transform 0.2s var(--gg-ease);
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.bg-soft {
+  background: var(--gg-surface-2) !important;
+}
+
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}

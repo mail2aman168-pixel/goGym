@@ -1,0 +1,50 @@
+:host {
+  /* Red is reserved exclusively for targeted muscles. */
+  --muscle-target: #ef4444;
+  /* Equipment uses neutral steel so it never reads as a targeted muscle. */
+  --demo-steel: #6b7280;
+  position: relative;
+  display: block;
+  aspect-ratio: 6 / 5;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 50% 35%, var(--gg-accent-soft), transparent 70%),
+    var(--gg-surface-2);
+  overflow: hidden;
+}
+
+svg, .demo-media { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+polyline, line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+.near polyline, .near line { stroke: var(--gg-figure); stroke-width: 5; }
+.near .head { fill: var(--gg-figure); }
+.near .palm { stroke-width: 4; }
+.far polyline { stroke: var(--gg-figure-far); stroke-width: 4.5; }
+.front .far polyline { stroke: var(--gg-figure); stroke-width: 5; }
+
+/* Full-body exercises: the whole figure (minus the head) is targeted. */
+.all-hl .near polyline, .all-hl .near line { stroke: var(--muscle-target); }
+.all-hl .far polyline { stroke: color-mix(in srgb, var(--muscle-target) 55%, transparent); }
+
+.hl line { stroke: var(--muscle-target); stroke-width: 5.6; filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0.6)); }
+.hl .hl-far { stroke-width: 4.5; opacity: 0.6; }
+:host-context([data-bs-theme='light']) .hl line { filter: none; }
+
+.glow { fill: var(--gg-accent); opacity: 0.12; }
+.ground { stroke: var(--gg-text-3); stroke-width: 0.6; stroke-dasharray: 2 3; opacity: 0.6; }
+.scene { fill: var(--gg-surface-3); stroke: var(--gg-text-3); stroke-width: 0.6; }
+.scene-line { stroke: var(--gg-text-3); stroke-width: 1.6; opacity: 0.8; &.thick { stroke-width: 2.6; } }
+.cable { stroke: var(--gg-text-3); stroke-width: 0.9; }
+
+.prop-plate { fill: var(--gg-surface-3); stroke: var(--demo-steel); stroke-width: 2.4; }
+.prop-hub { fill: var(--demo-steel); }
+.prop-bar { stroke: var(--gg-text-2); stroke-width: 1.8; }
+.prop-db { stroke: var(--demo-steel); stroke-width: 4.5; }
+.prop-kb { fill: var(--demo-steel); }
+
+.play {
+  position: absolute; right: 0.6rem; bottom: 0.6rem;
+  opacity: 0.85; backdrop-filter: blur(6px);
+  &:hover { opacity: 1; }
+}

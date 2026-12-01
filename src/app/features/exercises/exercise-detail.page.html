@@ -1,0 +1,239 @@
+@let e = exercise();
+@if (e) {
+  <div class="gg-page-head pb-4">
+    <div class="container">
+      <nav aria-label="Breadcrumb" class="small mb-3">
+        <ol class="crumbs">
+          <li><a routerLink="/exercises">Exercises</a></li>
+          <li><a routerLink="/exercises" [queryParams]="{ muscle: e.primaryMuscle }">{{ e.primaryMuscle | label: 'muscle' }}</a></li>
+          <li aria-current="page">{{ e.name }}</li>
+        </ol>
+      </nav>
+
+      <div class="row g-4 g-xl-5 align-items-start">
+        <div class="col-lg-6">
+          <!-- View switcher between Movement Demo and Targeted Muscles -->
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="gg-segment" role="group" aria-label="Visual presentation mode">
+              <button type="button" [attr.aria-pressed]="stageView() === 'demo'" (click)="stageView.set('demo')">
+                <i class="bi bi-play-circle me-1" aria-hidden="true"></i>Movement Demo
+              </button>
+              <button type="button" [attr.aria-pressed]="stageView() === 'anatomy'" (click)="stageView.set('anatomy')">
+                <i class="bi bi-person-arms-up me-1" aria-hidden="true"></i>Targeted Muscles
+              </button>
+            </div>
+            @if (e.videoStatus === 'flagged' || e.videoStatus === 'review') {
+              <span class="badge bg-surface-2 text-warning border border-warning px-2 py-1 small">
+                <i class="bi bi-flag me-1"></i>Demo Flagged
+              </span>
+            }
+          </div>
+
+          @if (stageView() === 'demo') {
+            <div class="demo-frame">
+              <gg-exercise-demo [motion]="e.demo.motion" [prop]="e.demo.prop" [scenery]="e.demo.scenery" [highlight]="e.primaryMuscles ?? e.primaryMuscle" [secondary]="e.secondaryMuscles" [media]="e.media" [videoStatus]="e.videoStatus ?? 'verified'" [reviewNote]="e.reviewNote" [speed]="speed()" [label]="e.name + ' animated demonstration'" />
+            </div>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+              <div class="gg-segment" role="group" aria-label="Demonstration speed">
+                @for (s of speeds; track s) {
+                  <button type="button" [attr.aria-pressed]="speed() === s" (click)="speed.set(s)">{{ s }}×</button>
+                }
+              </div>
+              <span class="small text-3"><span class="hl-swatch" aria-hidden="true"></span>Highlighted = target muscle</span>
+            </div>
+          } @else {
+            <div class="demo-frame p-3 bg-surface-1">
+              <gg-muscle-anatomy [primary]="primaryMuscles()" [secondary]="e.secondaryMuscles" [exerciseName]="e.name" />
+            </div>
+          }
+        </div>
+
+        <div class="col-lg-6">
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <gg-difficulty-badge [level]="e.difficulty" />
+            <span class="gg-chip gg-chip-sm">{{ e.mechanics === 'compound' ? 'Compound' : 'Isolation' }}</span>
+            @if (e.timed) {
+              <span class="gg-chip gg-chip-sm gg-chip-sky"><i class="bi bi-stopwatch" aria-hidden="true"></i>Timed</span>
+            }
+          </div>
+          <h1 class="display-5 fw-black mb-2">{{ e.name }}</h1>
+          <p class="lead text-2 mb-4">{{ e.summary }}</p>
+
+          <dl class="facts">
+            <div>
+              <dt class="text-label">Target muscle</dt>
+              <dd class="d-flex flex-wrap gap-1">
+                @for (m of primaryMuscles(); track m) {
+                  <span class="gg-chip gg-chip-accent"><i class="bi" [class]="m | icon: 'muscle'" aria-hidden="true"></i>{{ m | label: 'muscle' }}</span>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt class="text-label">Secondary</dt>
+              <dd class="d-flex flex-wrap gap-1">
+                @for (m of e.secondaryMuscles; track m) {
+                  <span class="gg-chip gg-chip-sm gg-chip-sky">{{ m | label: 'muscle' }}</span>
+                } @empty {
+                  <span class="text-3 small">None — pure isolation</span>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt class="text-label">Equipment</dt>
+              <dd class="d-flex flex-wrap gap-1">
+                @for (q of e.equipment; track q) {
+                  <span class="gg-chip gg-chip-sm"><i class="bi" [class]="q | icon: 'equipment'" aria-hidden="true"></i>{{ q | label: 'equipment' }}</span>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt class="text-label">Energy</dt>
+              <dd class="mb-0">
+                <span class="fw-bold tabular">~{{ kcalPer10() }} kcal</span> <span class="text-3 small">per 10 min</span>
+                <span class="d-block small text-3">{{ usingFallbackWeight() ? 'Estimate for a 70 kg person — add your weight in Profile.' : 'Estimated from your body weight (MET ' + e.met + ').' }}</span>
+              </dd>
+            </div>
+          </dl>
+
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <button type="button" class="btn btn-primary btn-lg" (click)="startQuickWorkout()">
+              <i class="bi bi-play-fill me-1" aria-hidden="true"></i>{{ tracker.active() ? 'Add to active workout' : 'Start quick workout' }}
+            </button>
+            <button type="button" class="btn btn-ghost btn-lg" (click)="addOpen.set(true)"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add to routine</button>
+            <button type="button" class="btn btn-ghost btn-lg btn-icon fav" (click)="toggleFav()" [attr.aria-pressed]="fav()" [attr.aria-label]="fav() ? 'Remove from favorites' : 'Add to favorites'">
+              <i class="bi" [class.bi-heart-fill]="fav()" [class.text-ember]="fav()" [class.bi-heart]="!fav()" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container section-sm">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <section class="gg-card mb-4" aria-labelledby="anatomy-card-title">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h2 id="anatomy-card-title" class="h5 fw-bold d-flex align-items-center gap-2 mb-0">
+              <span class="gg-icon-tile sm lime"><i class="bi bi-person-standing" aria-hidden="true"></i></span>
+              Targeted Muscle Anatomy
+            </h2>
+          </div>
+          <p class="text-2 small mb-3">
+            Anatomical muscle engagement mapping for {{ e.name }}. Visualizes both anterior (front) and posterior (back) body views with highlighted primary and secondary targets.
+          </p>
+          <gg-muscle-anatomy [primary]="primaryMuscles()" [secondary]="e.secondaryMuscles" [exerciseName]="e.name" />
+        </section>
+
+        <section class="gg-card mb-4" aria-labelledby="start-pos">
+          <h2 id="start-pos" class="h5 fw-bold d-flex align-items-center gap-2"><span class="gg-icon-tile sm sky"><i class="bi bi-person-standing" aria-hidden="true"></i></span>Starting position</h2>
+          <p class="text-2 mb-0 mt-2">{{ e.startingPosition }}</p>
+        </section>
+
+        <section class="gg-card" aria-labelledby="how-to">
+          <h2 id="how-to" class="h5 fw-bold d-flex align-items-center gap-2"><span class="gg-icon-tile sm"><i class="bi bi-list-ol" aria-hidden="true"></i></span>How to do it</h2>
+          <ol class="steps mt-3 mb-0">
+            @for (s of e.steps; track $index) {
+              <li><span class="num" aria-hidden="true">{{ $index + 1 }}</span><span>{{ s }}</span></li>
+            }
+          </ol>
+        </section>
+      </div>
+
+      <div class="col-lg-5">
+        <section class="gg-card mb-4" aria-labelledby="recs">
+          <h2 id="recs" class="h5 fw-bold mb-3">Recommended sets &amp; reps</h2>
+          <div class="gg-segment mb-3" role="group" aria-label="Experience level">
+            @for (d of difficulties; track d.id) {
+              <button type="button" [attr.aria-pressed]="activeLevel() === d.id" (click)="level.set(d.id)">{{ d.label }}</button>
+            }
+          </div>
+          @if (recommendation(); as r) {
+            <div class="row g-2 text-center">
+              <div class="col-4"><div class="gg-card-flat p-3"><div class="gg-stat-value">{{ r.sets }}</div><div class="text-label mt-1">Sets</div></div></div>
+              <div class="col-4"><div class="gg-card-flat p-3"><div class="gg-stat-value">{{ r.reps }}</div><div class="text-label mt-1">{{ e.timed ? 'Time / reps' : 'Reps' }}</div></div></div>
+              <div class="col-4"><div class="gg-card-flat p-3"><div class="gg-stat-value">{{ r.rest }}</div><div class="text-label mt-1">Rest</div></div></div>
+            </div>
+          }
+          <p class="small text-3 mt-3 mb-0">Pick a load that leaves 1–3 good reps in reserve on the last set.</p>
+        </section>
+
+        <div class="row g-4">
+          <section class="col-md-6 col-lg-12" aria-labelledby="mistakes">
+            <div class="gg-card h-100 tone-ember">
+              <h2 id="mistakes" class="h6 fw-bold d-flex align-items-center gap-2"><span class="gg-icon-tile sm ember"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>Common mistakes</h2>
+              <ul class="tips mt-2 mb-0">
+                @for (m of e.commonMistakes; track $index) {
+                  <li><i class="bi bi-x-circle text-ember" aria-hidden="true"></i>{{ m }}</li>
+                }
+              </ul>
+            </div>
+          </section>
+          <section class="col-md-6 col-lg-12" aria-labelledby="safety">
+            <div class="gg-card h-100">
+              <h2 id="safety" class="h6 fw-bold d-flex align-items-center gap-2"><span class="gg-icon-tile sm"><i class="bi bi-shield-check" aria-hidden="true"></i></span>Safety tips</h2>
+              <ul class="tips mt-2 mb-0">
+                @for (t of e.safetyTips; track $index) {
+                  <li><i class="bi bi-check-circle text-accent" aria-hidden="true"></i>{{ t }}</li>
+                }
+              </ul>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <p class="gg-disclaimer mt-4 mb-0">Guidance only. Stop any exercise that causes sharp pain and consult a qualified professional if you have an injury or medical condition.</p>
+
+    @if (related().length) {
+      <section class="mt-5" aria-labelledby="related">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+          <h2 id="related" class="h3 fw-black mb-0">Similar exercises</h2>
+          <a routerLink="/exercises" [queryParams]="{ muscle: e.primaryMuscle }" class="fw-semibold">All {{ e.primaryMuscle | label: 'muscle' }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="row g-3">
+          @for (r of related(); track r.id) {
+            <div class="col-12 col-sm-6 col-lg-3"><gg-exercise-card [exercise]="r" /></div>
+          }
+        </div>
+      </section>
+    }
+  </div>
+
+  <gg-modal title="Add to a routine" [(open)]="addOpen">
+    <p class="small text-2">Adds {{ e.name }} with {{ recommendation()?.sets }} sets × {{ recommendation()?.reps }} ({{ activeLevel() | label: 'difficulty' }} recommendation). Routines are saved on this device.</p>
+    @if (tracker.routines().length) {
+      <ul class="list-unstyled d-grid gap-2 mb-4">
+        @for (r of tracker.routines(); track r.id) {
+          <li>
+            <button type="button" class="routine-option" (click)="addToRoutine(r)">
+              <span class="min-w-0">
+                <span class="d-block fw-semibold text-truncate">{{ r.name }}</span>
+                <span class="small text-3">{{ r.exercises.length }} exercises{{ inRoutine(r) ? ' · already includes this' : '' }}</span>
+              </span>
+              <i class="bi bi-plus-circle fs-5 text-accent" aria-hidden="true"></i>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="text-3 small">You don't have any routines yet — create one below.</p>
+    }
+    <form (ngSubmit)="createRoutine()" class="border-top border-soft pt-3">
+      <label for="new-routine" class="form-label">Or create a new routine</label>
+      <div class="d-flex gap-2">
+        <input id="new-routine" class="form-control" [formControl]="newRoutineName" placeholder="e.g. Leg day" [class.is-invalid]="newRoutineName.invalid && newRoutineName.touched" />
+        <button type="submit" class="btn btn-primary flex-shrink-0">Create</button>
+      </div>
+      @if (newRoutineName.invalid && newRoutineName.touched) {
+        <div class="invalid-feedback d-block">Give your routine a name (max 60 characters).</div>
+      }
+    </form>
+  </gg-modal>
+} @else {
+  <div class="container section">
+    <gg-empty-state icon="bi-question-circle" title="Exercise not found" message="This exercise doesn't exist or may have been renamed.">
+      <a routerLink="/exercises" class="btn btn-primary">Browse the library</a>
+    </gg-empty-state>
+  </div>
+}

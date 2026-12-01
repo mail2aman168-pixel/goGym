@@ -1,0 +1,112 @@
+<gg-page-header eyebrow="Workout tracker" title="Workout history" subtitle="Every session you finish is saved on this device — sets, weights, duration and estimated calories.">
+  @if (tracker.hasSampleData()) {
+    <button type="button" class="btn btn-ghost" (click)="clearSample()"><i class="bi bi-eraser me-1" aria-hidden="true"></i>Clear sample data</button>
+  }
+  <gg-tracker-nav below />
+</gg-page-header>
+
+<div class="container section-sm">
+  @if (tracker.history().length) {
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3"><gg-stat-card icon="bi-check2-circle" label="Workouts" [value]="summary().count" /></div>
+      <div class="col-6 col-lg-3"><gg-stat-card icon="bi-clock" tone="sky" label="Time trained" [value]="summary().duration | duration" /></div>
+      <div class="col-6 col-lg-3"><gg-stat-card icon="bi-stack" tone="violet" label="Volume" [value]="(summary().volume | number: '1.0-0') ?? '0'" unit="kg" /></div>
+      <div class="col-6 col-lg-3"><gg-stat-card icon="bi-fire" tone="ember" label="Est. calories" [value]="(summary().calories | number: '1.0-0') ?? '0'" unit="kcal" /></div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-4">
+      <div class="position-relative flex-grow-1 measure-sm">
+        <label for="h-search" class="visually-hidden">Search workouts</label>
+        <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-3" aria-hidden="true"></i>
+        <input id="h-search" type="search" class="form-control ps-5" placeholder="Search workouts or exercises" [value]="text()" (input)="text.set($any($event.target).value)" />
+      </div>
+      <div class="gg-segment" role="group" aria-label="Date range">
+        @for (r of ranges; track r.id) {
+          <button type="button" [attr.aria-pressed]="range() === r.id" (click)="range.set(r.id)">{{ r.label }}</button>
+        }
+      </div>
+    </div>
+
+    @for (g of groups(); track g.month) {
+      <section class="mb-4" [attr.aria-label]="g.month">
+        <h2 class="text-label mb-2">{{ g.month }} · {{ g.sessions.length }} {{ g.sessions.length === 1 ? 'workout' : 'workouts' }}</h2>
+        <ul class="list-unstyled d-grid gap-2 mb-0">
+          @for (s of g.sessions; track s.id) {
+            <li>
+              <button type="button" class="session" (click)="open(s)" [attr.aria-label]="'View ' + s.name + ' on ' + (s.startedAt | date: 'fullDate')">
+                <span class="date-tile"><span class="small text-3">{{ s.startedAt | date: 'EEE' }}</span><strong>{{ s.startedAt | date: 'd' }}</strong></span>
+                <span class="flex-grow-1 min-w-0">
+                  <span class="d-flex align-items-center gap-2">
+                    <span class="fw-bold text-truncate">{{ s.name }}</span>
+                    @if (s.sample) {
+                      <span class="gg-chip gg-chip-sm gg-chip-violet">Sample</span>
+                    }
+                  </span>
+                  <span class="d-flex flex-wrap gap-3 small text-2 mt-1">
+                    <span><i class="bi bi-clock me-1" aria-hidden="true"></i>{{ s.durationSec | duration }}</span>
+                    <span><i class="bi bi-stack me-1" aria-hidden="true"></i>{{ setCount(s) }} sets</span>
+                    <span><i class="bi bi-bar-chart me-1" aria-hidden="true"></i>{{ s.volumeKg | number: '1.0-0' }} kg</span>
+                    <span><i class="bi bi-fire me-1" aria-hidden="true"></i>~{{ s.caloriesEst }} kcal</span>
+                  </span>
+                </span>
+                <i class="bi bi-chevron-right text-3" aria-hidden="true"></i>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <gg-empty-state icon="bi-search" title="No workouts match" message="Try a different search or a longer date range.">
+        <button type="button" class="btn btn-ghost" (click)="text.set(''); range.set('all')">Reset filters</button>
+      </gg-empty-state>
+    }
+  } @else {
+    <gg-empty-state icon="bi-clock-history" title="No workouts logged yet" message="Finish a workout session and it will show up here with every set you completed.">
+      <a routerLink="/tracker" class="btn btn-primary">Start from a routine</a>
+      <a routerLink="/plans" class="btn btn-ghost">Browse plans</a>
+    </gg-empty-state>
+  }
+</div>
+
+<gg-modal [title]="selected()?.name ?? 'Workout'" [(open)]="detailOpen" wide>
+  @if (selected(); as s) {
+    <p class="text-2 small mb-3">
+      {{ s.startedAt | date: 'EEEE, MMM d, y · h:mm a' }}
+      @if (s.sample) {
+        <span class="gg-chip gg-chip-sm gg-chip-violet ms-1">Sample data</span>
+      }
+    </p>
+    <div class="row g-2 mb-3 text-center">
+      <div class="col-6 col-md-3"><div class="gg-card-flat p-2"><div class="text-label">Duration</div><div class="fw-bold">{{ s.durationSec | duration: 'clock' }}</div></div></div>
+      <div class="col-6 col-md-3"><div class="gg-card-flat p-2"><div class="text-label">Sets</div><div class="fw-bold">{{ setCount(s) }}</div></div></div>
+      <div class="col-6 col-md-3"><div class="gg-card-flat p-2"><div class="text-label">Volume</div><div class="fw-bold">{{ s.volumeKg | number: '1.0-0' }} kg</div></div></div>
+      <div class="col-6 col-md-3"><div class="gg-card-flat p-2"><div class="text-label">Est. kcal</div><div class="fw-bold">{{ s.caloriesEst }}</div></div></div>
+    </div>
+    @for (e of s.exercises; track e.uid) {
+      <h3 class="h6 fw-bold mt-3 mb-2">{{ name(e.exerciseId) }}</h3>
+      <table class="table table-sm small mb-0">
+        <thead><tr><th scope="col">Set</th><th scope="col">Reps</th><th scope="col">Weight</th></tr></thead>
+        <tbody>
+          @for (set of e.sets; track $index) {
+            <tr><td>{{ $index + 1 }}</td><td class="tabular">{{ set.reps }}</td><td class="tabular">{{ set.weightKg ? set.weightKg + ' kg' : 'Bodyweight' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    } @empty {
+      <p class="text-2">No completed sets were recorded in this session.</p>
+    }
+    @if (s.notes) {
+      <div class="gg-card-flat mt-3 small"><strong>Notes:</strong> {{ s.notes }}</div>
+    }
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      @if (confirmDelete()) {
+        <span class="small text-2 align-self-center me-auto">Delete this workout permanently?</span>
+        <button type="button" class="btn btn-ghost" (click)="confirmDelete.set(false)">Keep</button>
+        <button type="button" class="btn btn-danger-soft" (click)="delete()">Yes, delete</button>
+      } @else {
+        <button type="button" class="btn btn-danger-soft" (click)="confirmDelete.set(true)"><i class="bi bi-trash me-1" aria-hidden="true"></i>Delete</button>
+        <button type="button" class="btn btn-primary" (click)="detailOpen.set(false)">Close</button>
+      }
+    </div>
+  }
+</gg-modal>

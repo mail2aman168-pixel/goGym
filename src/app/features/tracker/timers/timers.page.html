@@ -1,0 +1,104 @@
+<gg-page-header eyebrow="Workout tracker" title="Timers" subtitle="A stopwatch, a rest countdown and an interval timer for HIIT, Tabata and circuits.">
+  <button type="button" class="btn btn-ghost" (click)="beeper.muted.set(!beeper.muted())" [attr.aria-pressed]="beeper.muted()">
+    <i class="bi me-1" [class.bi-volume-mute]="beeper.muted()" [class.bi-volume-up]="!beeper.muted()" aria-hidden="true"></i>{{ beeper.muted() ? 'Sound off' : 'Sound on' }}
+  </button>
+  <gg-tracker-nav below />
+</gg-page-header>
+
+<div class="container section-sm">
+  <div class="d-flex justify-content-center mb-4">
+    <div class="gg-segment" role="tablist" aria-label="Timer type">
+      <button type="button" role="tab" [attr.aria-selected]="tool() === 'rest'" (click)="tool.set('rest')"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Rest timer</button>
+      <button type="button" role="tab" [attr.aria-selected]="tool() === 'interval'" (click)="tool.set('interval')"><i class="bi bi-repeat me-1" aria-hidden="true"></i>Interval</button>
+      <button type="button" role="tab" [attr.aria-selected]="tool() === 'stopwatch'" (click)="tool.set('stopwatch')"><i class="bi bi-stopwatch me-1" aria-hidden="true"></i>Stopwatch</button>
+    </div>
+  </div>
+
+  <div class="gg-card timer-card text-center py-5" role="tabpanel">
+    @switch (tool()) {
+      @case ('rest') {
+        <gg-progress-ring [value]="rest.active() ? 100 - rest.pct() : 0" [size]="240" [stroke]="14" tone="sky" ariaLabel="Rest remaining">
+          <div class="clock clock-lg">{{ fmt(rest.remainingMs()) }}</div>
+          <div class="small text-3">{{ rest.active() ? (rest.running() ? 'Resting' : 'Paused') : 'Pick a duration' }}</div>
+        </gg-progress-ring>
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-4" role="group" aria-label="Rest presets">
+          @for (p of presets; track p) {
+            <button type="button" class="gg-chip" (click)="startRest(p)">{{ p < 60 ? p + ' s' : p / 60 + ' min' }}</button>
+          }
+        </div>
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mt-3">
+          <label for="custom-rest" class="small text-2">Custom (s)</label>
+          <input id="custom-rest" type="number" class="form-control w-auto text-center" min="5" max="3600" [ngModel]="custom()" (ngModelChange)="custom.set(+$event)" />
+          <button type="button" class="btn btn-ghost" (click)="startRest(custom())">Start</button>
+        </div>
+        @if (rest.active()) {
+          <div class="d-flex justify-content-center gap-2 mt-4">
+            <button type="button" class="btn btn-ghost" (click)="rest.add(-15)">−15 s</button>
+            <button type="button" class="btn btn-primary px-4" (click)="rest.toggle()">{{ rest.running() ? 'Pause' : 'Resume' }}</button>
+            <button type="button" class="btn btn-ghost" (click)="rest.add(15)">+15 s</button>
+            <button type="button" class="btn btn-danger-soft" (click)="rest.stop()">Reset</button>
+          </div>
+        }
+      }
+
+      @case ('interval') {
+        <gg-progress-ring [value]="phase() === 'done' ? 100 : phaseTimer.pct()" [size]="240" [stroke]="14" [tone]="phaseTone()" ariaLabel="Phase progress">
+          <div class="fw-bold text-uppercase small" [class]="'phase-' + phase()" aria-live="polite">{{ phaseLabel() }}</div>
+          <div class="clock clock-lg">{{ fmt(phaseTimer.remainingMs()) }}</div>
+          <div class="small text-3">Round {{ round() || '–' }} / {{ rounds() }}</div>
+        </gg-progress-ring>
+        @if (phase() === 'idle' || phase() === 'done') {
+          <div class="row g-3 justify-content-center mt-3 text-start mx-auto measure-sm">
+            <div class="col-4">
+              <label class="form-label small" for="i-work">Work (s)</label>
+              <input id="i-work" type="number" class="form-control" min="5" max="600" [ngModel]="workSec()" (ngModelChange)="setNum(workSec, $event, 5, 600)" />
+            </div>
+            <div class="col-4">
+              <label class="form-label small" for="i-rest">Rest (s)</label>
+              <input id="i-rest" type="number" class="form-control" min="0" max="600" [ngModel]="restSec()" (ngModelChange)="setNum(restSec, $event, 0, 600)" />
+            </div>
+            <div class="col-4">
+              <label class="form-label small" for="i-rounds">Rounds</label>
+              <input id="i-rounds" type="number" class="form-control" min="1" max="50" [ngModel]="rounds()" (ngModelChange)="setNum(rounds, $event, 1, 50)" />
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+            <button type="button" class="gg-chip gg-chip-sm" (click)="workSec.set(20); restSec.set(10); rounds.set(8)">Tabata 20/10 × 8</button>
+            <button type="button" class="gg-chip gg-chip-sm" (click)="workSec.set(40); restSec.set(20); rounds.set(10)">HIIT 40/20 × 10</button>
+            <button type="button" class="gg-chip gg-chip-sm" (click)="workSec.set(60); restSec.set(0); rounds.set(12)">EMOM × 12</button>
+          </div>
+          <p class="small text-3 mt-3">Total {{ fmt(totalSec() * 1000) }} including a 10 s countdown.</p>
+          <button type="button" class="btn btn-primary btn-lg px-5" (click)="startInterval()"><i class="bi bi-play-fill me-1" aria-hidden="true"></i>{{ phase() === 'done' ? 'Go again' : 'Start' }}</button>
+        } @else {
+          <div class="d-flex justify-content-center gap-2 mt-4">
+            <button type="button" class="btn btn-primary px-4" (click)="phaseTimer.toggle()">{{ phaseTimer.running() ? 'Pause' : 'Resume' }}</button>
+            <button type="button" class="btn btn-ghost" (click)="phaseTimer.add(-phaseTimer.remainingSec())">Skip phase</button>
+            <button type="button" class="btn btn-danger-soft" (click)="stopInterval()">Stop</button>
+          </div>
+        }
+      }
+
+      @case ('stopwatch') {
+        <div class="clock clock-xl my-3" role="timer" aria-label="Stopwatch">{{ fmt(sw.elapsedMs(), true) }}</div>
+        <div class="d-flex justify-content-center gap-2">
+          <button type="button" class="btn btn-primary btn-lg px-5" (click)="sw.toggle()">{{ sw.running() ? 'Pause' : sw.elapsedMs() ? 'Resume' : 'Start' }}</button>
+          <button type="button" class="btn btn-ghost btn-lg" (click)="sw.lap()" [disabled]="!sw.running()">Lap</button>
+          <button type="button" class="btn btn-danger-soft btn-lg" (click)="sw.reset()" [disabled]="!sw.elapsedMs()">Reset</button>
+        </div>
+        @if (sw.laps().length) {
+          <div class="laps mt-4 mx-auto measure-sm text-start">
+            <table class="table table-sm mb-0">
+              <thead><tr><th scope="col">Lap</th><th scope="col">Split</th><th scope="col">Total</th></tr></thead>
+              <tbody>
+                @for (l of sw.laps(); track l.n) {
+                  <tr><td>{{ l.n }}</td><td class="tabular">{{ fmt(l.lapMs, true) }}</td><td class="tabular text-2">{{ fmt(l.totalMs, true) }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    }
+  </div>
+  <p class="text-center small text-3 mt-3">Timers keep accurate time using the system clock. Keep this tab open for audio cues.</p>
+</div>

@@ -1,0 +1,275 @@
+<div class="anatomy-container" [class.compact]="compact()">
+  @if (!compact()) {
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 anatomy-header">
+      <div class="d-flex align-items-center gap-2">
+        <span class="view-tag fw-semibold text-2 small">
+          <i class="bi bi-person-arms-up text-accent me-1"></i>
+          Targeted Anatomy
+        </span>
+        @if (hasFrontTargets() && hasBackTargets()) {
+          <span class="badge bg-surface-2 text-2 border border-soft px-2 py-1 small">Front & Back Impact</span>
+        } @else if (hasFrontTargets()) {
+          <span class="badge bg-surface-2 text-2 border border-soft px-2 py-1 small">Anterior (Front)</span>
+        } @else if (hasBackTargets()) {
+          <span class="badge bg-surface-2 text-2 border border-soft px-2 py-1 small">Posterior (Back)</span>
+        }
+      </div>
+
+      <!-- View Selector -->
+      <div class="gg-segment anatomy-views" role="group" aria-label="Anatomy body view">
+        <button type="button" [attr.aria-pressed]="viewMode() === 'both'" (click)="viewMode.set('both')" title="View both front and back anatomy">Both</button>
+        <button type="button" [attr.aria-pressed]="viewMode() === 'front'" (click)="viewMode.set('front')" title="View front body anatomy">Front</button>
+        <button type="button" [attr.aria-pressed]="viewMode() === 'back'" (click)="viewMode.set('back')" title="View back body anatomy">Back</button>
+      </div>
+    </div>
+  }
+
+  <!-- Dual / Single SVG Stage -->
+  <div class="anatomy-stage" [class.single-view]="viewMode() !== 'both'">
+    <!-- Front View Body -->
+    @if (viewMode() === 'both' || viewMode() === 'front') {
+      <div class="body-card front-card" [class.highlighted-view]="hasFrontTargets()">
+        <div class="view-caption">Front View (Anterior)</div>
+        <svg viewBox="0 0 200 320" class="anatomy-svg" role="img" [attr.aria-label]="exerciseName() + ' front muscle anatomy'">
+
+          <!-- Silhouette Frame / Neutral Skeleton -->
+          <g class="skeleton-base">
+            <!-- Head -->
+            <ellipse cx="100" cy="24" rx="14" ry="17" class="base-part head-part" />
+            <!-- Neck -->
+            <path d="M94 40 L94 50 Q100 52 106 50 L106 40 Z" class="base-part" />
+            <!-- Hands -->
+            <path d="M43 174 C41 182 39 190 38 196 C40 197 45 197 46 193 L48 174 Z" class="base-part" />
+            <path d="M157 174 C159 182 161 190 162 196 C160 197 155 197 154 193 L152 174 Z" class="base-part" />
+            <!-- Knees -->
+            <circle cx="81" cy="227" r="5" class="base-part joint" />
+            <circle cx="119" cy="227" r="5" class="base-part joint" />
+            <!-- Feet -->
+            <path d="M74 294 L70 312 L84 312 L82 294 Z" class="base-part" />
+            <path d="M126 294 L130 312 L116 312 L118 294 Z" class="base-part" />
+          </g>
+
+          <!-- MUSCLES - FRONT -->
+          <!-- Traps (Front view / upper slope) -->
+          <g [class]="muscleClass('back')" (mouseenter)="hover('back')" (mouseleave)="hover(null)" tabindex="0">
+            <path d="M94 44 L72 56 L88 56 Z" />
+            <path d="M106 44 L128 56 L112 56 Z" />
+          </g>
+
+          <!-- Shoulders / Deltoids (Front) -->
+          <g [class]="muscleClass('shoulders')" (mouseenter)="hover('shoulders')" (mouseleave)="hover(null)" tabindex="0">
+            <!-- Left Deltoid -->
+            <path d="M70 56 C60 60 52 70 54 82 C56 86 64 86 68 82 C72 74 72 64 70 56 Z" />
+            <!-- Right Deltoid -->
+            <path d="M130 56 C140 60 148 70 146 82 C144 86 136 86 132 82 C128 74 128 64 130 56 Z" />
+          </g>
+
+          <!-- Chest (Pectoralis Major) -->
+          <g [class]="muscleClass('chest')" (mouseenter)="hover('chest')" (mouseleave)="hover(null)" tabindex="0">
+            <!-- Left Pec -->
+            <path d="M98 58 L86 58 C74 60 70 72 72 82 C76 90 88 92 98 90 Z" />
+            <!-- Right Pec -->
+            <path d="M102 58 L114 58 C126 60 130 72 128 82 C124 90 112 92 102 90 Z" />
+          </g>
+
+          <!-- Biceps -->
+          <g [class]="muscleClass('biceps')" (mouseenter)="hover('biceps')" (mouseleave)="hover(null)" tabindex="0">
+            <!-- Left Bicep -->
+            <path d="M68 84 C60 90 56 106 58 122 C64 124 70 118 72 106 C74 96 72 88 68 84 Z" />
+            <!-- Right Bicep -->
+            <path d="M132 84 C140 90 144 106 142 122 C136 124 130 118 128 106 C126 96 128 88 132 84 Z" />
+          </g>
+
+          <!-- Forearms (Flexors) -->
+          <g [class]="muscleClass('forearms')" (mouseenter)="hover('forearms')" (mouseleave)="hover(null)" tabindex="0">
+            <!-- Left Forearm -->
+            <path d="M57 124 C50 134 46 154 44 172 C48 174 52 170 54 158 C57 146 62 136 64 126 Z" />
+            <!-- Right Forearm -->
+            <path d="M143 124 C150 134 154 154 156 172 C152 174 148 170 146 158 C143 146 138 136 136 126 Z" />
+          </g>
+
+          <!-- Core / Abdominals & Obliques -->
+          <g [class]="muscleClass('core')" (mouseenter)="hover('core')" (mouseleave)="hover(null)" tabindex="0">
+            <!-- Obliques Left -->
+            <path d="M78 96 C74 108 74 124 76 144 C82 146 84 140 84 130 C84 116 82 104 78 96 Z" />
+            <!-- Obliques Right -->
+            <path d="M122 96 C126 108 126 124 124 144 C118 146 116 140 116 130 C116 116 118 104 122 96 Z" />
+            <!-- 6-pack Rectus Abdominis -->
+            <rect x="88" y="94" width="10" height="13" rx="2" />
+            <rect x="102" y="94" width="10" height="13" rx="2" />
+            <rect x="88" y="110" width="10" height="14" rx="2" />
+            <rect x="102" y="110" width="10" height="14" rx="2" />
+            <rect x="89" y="127" width="9" height="16" rx="2" />
+            <rect x="102" y="127" width="9" height="16" rx="2" />
+          </g>
+
+          <!-- Quadriceps (Front Thighs) -->
+          <g [class]="muscleClass('quads')" (mouseenter)="hover('quads')" (mouseleave)="hover(null)" tabindex="0">
+            <!-- Left Quad -->
+            <path d="M84 154 C76 168 72 196 74 218 C78 222 84 222 87 218 C92 210 94 186 96 168 C94 160 88 154 84 154 Z" />
+            <!-- Right Quad -->
+            <path d="M116 154 C124 168 128 196 126 218 C122 222 116 222 113 218 C108 210 106 186 104 168 C106 160 112 154 116 154 Z" />
+          </g>
+
+          <!-- Calves / Shins (Tibialis Anterior / Anterior Lower Leg) -->
+          <g [class]="muscleClass('calves')" (mouseenter)="hover('calves')" (mouseleave)="hover(null)" tabindex="0">
+            <!-- Left Shin/Calf -->
+            <path d="M75 234 C71 248 70 270 76 290 C80 292 84 290 85 282 C86 268 85 250 86 234 Z" />
+            <!-- Right Shin/Calf -->
+            <path d="M125 234 C129 248 130 270 124 290 C120 292 116 290 115 282 C114 268 115 250 114 234 Z" />
+          </g>
+        </svg>
+      </div>
+    }
+
+    <!-- Back View Body -->
+    @if (viewMode() === 'both' || viewMode() === 'back') {
+      <div class="body-card back-card" [class.highlighted-view]="hasBackTargets()">
+        <div class="view-caption">Back View (Posterior)</div>
+        <svg viewBox="0 0 200 320" class="anatomy-svg" role="img" [attr.aria-label]="exerciseName() + ' back muscle anatomy'">
+          <!-- Silhouette Frame / Neutral Skeleton -->
+          <g class="skeleton-base">
+            <!-- Head Back -->
+            <ellipse cx="100" cy="24" rx="14" ry="17" class="base-part head-part" />
+            <!-- Neck Back -->
+            <path d="M94 40 L94 50 Q100 52 106 50 L106 40 Z" class="base-part" />
+            <!-- Hands Back -->
+            <path d="M43 174 C41 182 39 190 38 196 C40 197 45 197 46 193 L48 174 Z" class="base-part" />
+            <path d="M157 174 C159 182 161 190 162 196 C160 197 155 197 154 193 L152 174 Z" class="base-part" />
+            <!-- Knee back hollow -->
+            <circle cx="81" cy="232" r="4.5" class="base-part joint" />
+            <circle cx="119" cy="232" r="4.5" class="base-part joint" />
+            <!-- Feet Back -->
+            <path d="M74 294 L72 312 L84 312 L82 294 Z" class="base-part" />
+            <path d="M126 294 L128 312 L116 312 L118 294 Z" class="base-part" />
+          </g>
+
+          <!-- MUSCLES - BACK -->
+          <!-- Upper Back & Trapezius (Back Diamond) -->
+          <g [class]="muscleClass('back')" (mouseenter)="hover('back')" (mouseleave)="hover(null)" tabindex="0">
+            <!-- Traps -->
+            <path d="M94 44 L100 48 L106 44 L126 56 L100 96 L74 56 Z" />
+            <!-- Latissimus Dorsi Left -->
+            <path d="M76 68 C70 82 72 108 78 136 C86 138 94 132 98 108 C86 98 80 84 76 68 Z" />
+            <!-- Latissimus Dorsi Right -->
+            <path d="M124 68 C130 82 128 108 122 136 C114 138 106 132 102 108 C114 98 120 84 124 68 Z" />
+            <!-- Lower Back / Erector Spinae -->
+            <path d="M92 110 L98 110 L97 146 L91 146 Z" />
+            <path d="M102 110 L108 110 L109 146 L103 146 Z" />
+          </g>
+
+          <!-- Rear Deltoids (Posterior Deltoids) -->
+          <g [class]="muscleClass('shoulders')" (mouseenter)="hover('shoulders')" (mouseleave)="hover(null)" tabindex="0">
+            <!-- Left Rear Delt -->
+            <path d="M72 56 C62 60 54 70 56 82 C60 86 68 84 72 78 C74 70 74 62 72 56 Z" />
+            <!-- Right Rear Delt -->
+            <path d="M128 56 C138 60 146 70 144 82 C140 86 132 84 128 78 C126 70 126 62 128 56 Z" />
+          </g>
+
+          <!-- Triceps -->
+          <g [class]="muscleClass('triceps')" (mouseenter)="hover('triceps')" (mouseleave)="hover(null)" tabindex="0">
+            <!-- Left Tricep -->
+            <path d="M68 84 C62 90 58 106 60 122 C66 124 72 118 74 104 C74 94 72 88 68 84 Z" />
+            <!-- Right Tricep -->
+            <path d="M132 84 C138 90 142 106 140 122 C134 124 128 118 126 104 C126 94 128 88 132 84 Z" />
+          </g>
+
+          <!-- Forearms (Extensors) -->
+          <g [class]="muscleClass('forearms')" (mouseenter)="hover('forearms')" (mouseleave)="hover(null)" tabindex="0">
+            <!-- Left Forearm -->
+            <path d="M57 124 C50 134 46 154 44 172 C48 174 52 170 54 158 C57 146 62 136 64 126 Z" />
+            <!-- Right Forearm -->
+            <path d="M143 124 C150 134 154 154 156 172 C152 174 148 170 146 158 C143 146 138 136 136 126 Z" />
+          </g>
+
+          <!-- Glutes (Gluteus Maximus) -->
+          <g [class]="muscleClass('glutes')" (mouseenter)="hover('glutes')" (mouseleave)="hover(null)" tabindex="0">
+            <!-- Left Glute -->
+            <path d="M84 148 C76 156 74 174 76 190 C84 196 96 196 98 184 C98 168 94 152 84 148 Z" />
+            <!-- Right Glute -->
+            <path d="M116 148 C124 156 126 174 124 190 C116 196 104 196 102 184 C102 168 106 152 116 148 Z" />
+          </g>
+
+          <!-- Hamstrings -->
+          <g [class]="muscleClass('hamstrings')" (mouseenter)="hover('hamstrings')" (mouseleave)="hover(null)" tabindex="0">
+            <!-- Left Hamstring -->
+            <path d="M78 194 C72 208 72 222 76 230 C82 232 88 230 92 220 C96 210 96 198 94 194 Z" />
+            <!-- Right Hamstring -->
+            <path d="M122 194 C128 208 128 222 124 230 C118 232 112 230 108 220 C104 210 104 198 106 194 Z" />
+          </g>
+
+          <!-- Calves (Gastrocnemius / Soleus) -->
+          <g [class]="muscleClass('calves')" (mouseenter)="hover('calves')" (mouseleave)="hover(null)" tabindex="0">
+            <!-- Left Calf -->
+            <path d="M77 236 C69 248 68 266 74 286 C78 288 84 286 86 274 C88 260 87 246 86 236 Z" />
+            <!-- Right Calf -->
+            <path d="M123 236 C131 248 132 266 126 286 C122 288 116 286 114 274 C112 260 113 246 114 236 Z" />
+          </g>
+        </svg>
+      </div>
+    }
+  </div>
+
+  <!-- Interactive Hover Tooltip bar -->
+  @if (interactive() && activeHover()) {
+    <div class="hover-tip" aria-live="polite">
+      <i class="bi bi-info-circle me-1"></i>
+      <span>{{ getHoverLabel() }}</span>
+    </div>
+  }
+
+  <!-- Colour legend (applies to front and back views) -->
+  <div class="color-legend" aria-label="Muscle colour legend">
+    <span class="legend-item"><span class="swatch target" aria-hidden="true"></span><strong>Targeted Muscles:</strong> Red</span>
+    <span class="legend-item"><span class="swatch neutral" aria-hidden="true"></span><strong>Non-Targeted Muscles:</strong> Grey</span>
+  </div>
+
+  <!-- Targeted Muscle Breakdown -->
+  @if (!compact()) {
+    <div class="anatomy-legend mt-3">
+      <div class="row g-3">
+        <!-- Primary Targeted Muscles -->
+        <div class="col-12 col-md-6">
+          <div class="target-card primary-card h-100">
+            <div class="target-badge-label">
+              <span class="indicator" aria-hidden="true"></span>
+              <span class="fw-bold">Primary Target</span>
+              <span class="ms-auto text-3 small">Prime mover</span>
+            </div>
+            <div class="muscle-tags mt-2">
+              @for (m of primaryDetails(); track m.id) {
+                <span class="gg-chip muscle-chip" (mouseenter)="hover(m.id)" (mouseleave)="hover(null)">
+                  <i class="bi" [class]="m.icon" aria-hidden="true"></i>
+                  <strong>{{ m.label }}</strong>
+                </span>
+              } @empty {
+                <span class="text-3 small">None</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary Targeted Muscles -->
+        <div class="col-12 col-md-6">
+          <div class="target-card secondary-card h-100">
+            <div class="target-badge-label">
+              <span class="indicator" aria-hidden="true"></span>
+              <span class="fw-bold">Secondary Muscles</span>
+              <span class="ms-auto text-3 small">Synergists &amp; stabilizers</span>
+            </div>
+            <div class="muscle-tags mt-2">
+              @for (m of secondaryDetails(); track m.id) {
+                <span class="gg-chip muscle-chip" (mouseenter)="hover(m.id)" (mouseleave)="hover(null)">
+                  <i class="bi" [class]="m.icon" aria-hidden="true"></i>
+                  <span>{{ m.label }}</span>
+                </span>
+              } @empty {
+                <span class="text-3 small">Pure isolation movement</span>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

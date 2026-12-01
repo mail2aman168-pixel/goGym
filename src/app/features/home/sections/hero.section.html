@@ -1,0 +1,75 @@
+<section class="hero">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="eyebrow mb-3 fade-1">Your training, structured</span>
+        <h1 class="gg-display hero-title mb-4 fade-2">
+          Train smarter.<br />
+          Lift <span class="hl">stronger.</span><br />
+          Go further.
+        </h1>
+        <p class="lead text-2 mb-4 measure fade-3">
+          Expert-built plans for every level, an animated exercise library, and a tracker that logs every set, rest and personal record — all in one place.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mb-5 fade-4">
+          <a [routerLink]="startLink()" class="btn btn-primary btn-xl">
+            <i class="bi bi-lightning-charge-fill me-2" aria-hidden="true"></i>{{ tracker.active() ? 'Resume Your Workout' : 'Start Your Workout' }}
+          </a>
+          <a routerLink="/plans" class="btn btn-ghost btn-xl">Explore Workout Plans <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+        </div>
+        <dl class="d-flex flex-wrap gap-4 gap-md-5 mb-0 fade-4">
+          @for (s of stats(); track s.label) {
+            <div>
+              <dt class="visually-hidden">{{ s.label }}</dt>
+              <dd class="mb-0">
+                <span class="d-block gg-stat-value">{{ s.value }}</span>
+                <span class="small text-3">{{ s.label }}</span>
+              </dd>
+            </div>
+          }
+        </dl>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="stage">
+          <div class="stage-card">
+            <div class="d-flex justify-content-between align-items-start p-3 p-md-4 pb-0 position-relative z-1">
+              <div>
+                <span class="live"><span class="dot" aria-hidden="true"></span>Exercise demo</span>
+                <h2 class="h3 fw-black mt-2 mb-0">{{ current().name }}</h2>
+                <p class="small text-2 mb-0">{{ current().muscleLabel }}</p>
+              </div>
+              <span class="gg-chip gg-chip-accent fw-bold tabular">{{ current().sets }}</span>
+            </div>
+            <gg-exercise-demo class="stage-demo" [motion]="current().motion" [highlight]="current().muscles" [label]="current().name + ' demonstration'" />
+            <div class="picker" role="group" aria-label="Choose a demonstration">
+              @for (s of showcase; track s.name; let i = $index) {
+                <button type="button" [attr.aria-pressed]="i === index()" (click)="select(i)" [attr.aria-label]="s.name"><span></span></button>
+              }
+            </div>
+          </div>
+
+          <div class="float float-rest" aria-hidden="true">
+            <gg-progress-ring [value]="62" [size]="58" [stroke]="6" tone="sky"><span class="small fw-bold tabular">0:45</span></gg-progress-ring>
+            <div><div class="fw-bold small">Rest timer</div><div class="text-3 small">Auto-starts after each set</div></div>
+          </div>
+          <div class="float float-pr" aria-hidden="true">
+            <span class="gg-icon-tile ember sm"><i class="bi bi-trophy-fill"></i></span>
+            <div><div class="fw-bold small">Personal records</div><div class="text-3 small">Detected automatically</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      @for (round of [1, 2]; track round) {
+        @for (t of ticker; track t) {
+          <span>{{ t }}</span><i class="bi bi-asterisk"></i>
+        }
+      }
+    </div>
+  </div>
+</section>

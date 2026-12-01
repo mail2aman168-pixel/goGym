@@ -1,0 +1,61 @@
+@let m = media();
+@if (m && visible() && !mediaError()) {
+  @if (m.type === 'video') {
+    <video class="demo-media" [src]="m.src" [poster]="m.poster ?? ''" autoplay muted loop playsinline preload="none" (error)="mediaError.set(true)" [attr.aria-label]="label()"></video>
+  } @else {
+    <img class="demo-media" [src]="m.src" [alt]="label()" loading="lazy" decoding="async" (error)="mediaError.set(true)" />
+  }
+} @else {
+  <svg #svg viewBox="0 0 120 100" role="img" [attr.aria-label]="label()" [class.front]="front()" [class.all-hl]="allHl()">
+    <ellipse class="glow" cx="60" cy="90" rx="38" ry="5" />
+    <line class="ground" x1="6" y1="92.5" x2="114" y2="92.5" />
+
+    <!-- Scenery is data-driven: see SCENERY in motion-poses.ts -->
+    @for (s of sceneShapes(); track $index) {
+      @switch (s.tag) {
+        @case ('rect') { <rect [attr.class]="s.cls" [attr.x]="s.x" [attr.y]="s.y" [attr.width]="s.w" [attr.height]="s.h" [attr.rx]="s.rx" /> }
+        @case ('line') { <line [attr.class]="s.cls" [attr.x1]="s.x1" [attr.y1]="s.y1" [attr.x2]="s.x2" [attr.y2]="s.y2" /> }
+        @case ('circle') { <circle [attr.class]="s.cls" [attr.cx]="s.cx" [attr.cy]="s.cy" [attr.r]="s.r" /> }
+      }
+    }
+    @if (hasCable()) { <line class="cable" data-p="cable" /> }
+
+    <g class="far">
+      <polyline data-p="leg2" />
+      <polyline data-p="arm2" />
+      @if (propKind() === 'dumbbell') { <line class="prop-db" data-p="db2" /> }
+    </g>
+
+    <g class="near">
+      <polyline data-p="leg" />
+      <line data-p="torso" />
+      <circle class="head" data-p="head" r="6.5" />
+      <polyline data-p="arm" />
+      @if (hasWrist()) { <line class="palm" data-p="palm" /> }
+    </g>
+
+    @if (limbSegments().length) {
+      <g class="hl">
+        @for (s of limbSegments(); track s) {
+          @if (s !== 'torso') { <line class="hl-far" [attr.data-p]="'hl-' + s + '-2'" /> }
+        }
+        @for (s of limbSegments(); track s) { <line [attr.data-p]="'hl-' + s" /> }
+      </g>
+    }
+
+    @switch (propKind()) {
+      @case ('barbell') {
+        @if (front()) { <line class="prop-bar" data-p="bar" /> }
+        <circle class="prop-plate" data-p="plate" r="7.5" /><circle class="prop-hub" data-p="hub" r="1.6" />
+      }
+      @case ('dumbbell') { <line class="prop-db" data-p="db" /> }
+      @case ('kettlebell') { <circle class="prop-kb" data-p="kb" r="4.6" /> }
+    }
+  </svg>
+}
+
+@if (!compact() && !m) {
+  <button type="button" class="play btn btn-ghost btn-icon btn-sm" (click)="togglePlay()" [attr.aria-label]="playing() ? 'Pause demonstration' : 'Play demonstration'">
+    <i class="bi" [class.bi-pause-fill]="playing()" [class.bi-play-fill]="!playing()" aria-hidden="true"></i>
+  </button>
+}

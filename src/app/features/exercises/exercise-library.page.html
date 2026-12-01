@@ -1,0 +1,100 @@
+<gg-page-header eyebrow="Exercise library" title="Learn every move." [subtitle]="total() + ' exercises with animated demonstrations, step-by-step form cues, common mistakes and safety tips.'">
+  <div class="d-flex gap-2 align-items-center text-2 small">
+    <i class="bi bi-play-circle text-accent fs-4" aria-hidden="true"></i>
+    <span class="measure-sm">Highlighted segment = the target muscle in each demo.</span>
+  </div>
+</gg-page-header>
+
+<section class="container section-sm">
+  <h2 class="visually-hidden">Muscle groups</h2>
+  <div class="muscle-grid" role="group" aria-label="Filter by muscle group">
+    @for (m of muscleGroups; track m.id) {
+      <button type="button" class="muscle-tile" [attr.aria-pressed]="activeMuscle() === m.id" (click)="toggleMuscle(m.id)">
+        <span class="gg-icon-tile sm"><i class="bi" [class]="m.icon" aria-hidden="true"></i></span>
+        <span class="min-w-0 text-start">
+          <span class="d-block fw-semibold text-truncate">{{ m.label }}</span>
+          <span class="d-block small text-3">{{ counts().get(m.id) ?? 0 }} exercises</span>
+        </span>
+      </button>
+    }
+  </div>
+
+  <div class="toolbar gg-card mt-4">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-lg-4">
+        <label class="form-label" for="ex-search">Search</label>
+        <div class="position-relative">
+          <i class="bi bi-search search-icon text-3" aria-hidden="true"></i>
+          <input id="ex-search" type="search" class="form-control ps-5" placeholder="Squat, dumbbell, glutes…" [formControl]="search" autocomplete="off" />
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <label class="form-label" for="ex-equipment">Equipment</label>
+        <select id="ex-equipment" class="form-select" [value]="activeEquipment()" (change)="setParam('equipment', $any($event.target).value)">
+          <option value="all">Any equipment</option>
+          @for (e of equipmentOptions; track e.id) {
+            <option [value]="e.id">{{ e.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <label class="form-label" for="ex-mechanics">Type</label>
+        <select id="ex-mechanics" class="form-select" [value]="activeMechanics()" (change)="setParam('mechanics', $any($event.target).value)">
+          <option value="all">All types</option>
+          <option value="compound">Compound</option>
+          <option value="isolation">Isolation</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-4 col-lg-2">
+        <label class="form-label" for="ex-sort">Sort by</label>
+        <select id="ex-sort" class="form-select" [value]="activeSort()" (change)="setParam('sort', $any($event.target).value === 'popular' ? null : $any($event.target).value)">
+          @for (s of sorts; track s.id) {
+            <option [value]="s.id">{{ s.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-12 col-lg-2">
+        <button type="button" class="gg-chip w-100 justify-content-center py-2" [attr.aria-pressed]="favOnly()" (click)="setParam('fav', favOnly() ? null : '1')">
+          <i class="bi" [class.bi-heart-fill]="favOnly()" [class.bi-heart]="!favOnly()" aria-hidden="true"></i>Favorites only
+        </button>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+      <span class="text-label me-1">Level</span>
+      <div class="gg-segment" role="group" aria-label="Filter by difficulty">
+        <button type="button" [attr.aria-pressed]="activeDifficulty() === 'all'" (click)="setParam('difficulty', null)">All</button>
+        @for (d of difficulties; track d.id) {
+          <button type="button" [attr.aria-pressed]="activeDifficulty() === d.id" (click)="toggleDifficulty(d.id)">{{ d.label }}</button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 mb-3">
+    <p class="mb-0 text-2" aria-live="polite">
+      Showing <strong class="text-body">{{ visible().length }}</strong> of <strong class="text-body">{{ results().length }}</strong> exercises
+    </p>
+    @if (hasFilters()) {
+      <button type="button" class="btn btn-ghost btn-sm" (click)="clearFilters()"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Clear filters</button>
+    }
+  </div>
+
+  @if (results().length) {
+    <div class="row g-3 g-lg-4">
+      @for (e of visible(); track e.id) {
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+          <gg-exercise-card [exercise]="e" />
+        </div>
+      }
+    </div>
+    @if (visible().length < results().length) {
+      <div class="text-center mt-4">
+        <button type="button" class="btn btn-ghost btn-lg" (click)="showMore()">Show more <span class="text-3">({{ results().length - visible().length }} left)</span></button>
+      </div>
+    }
+  } @else {
+    <gg-empty-state icon="bi-search" title="No exercises match" [message]="favOnly() ? 'You have no favorites matching these filters yet — tap the heart on any exercise to save it.' : 'Try a different search term or remove a filter.'">
+      <button type="button" class="btn btn-primary" (click)="clearFilters()">Clear filters</button>
+    </gg-empty-state>
+  }
+</section>
